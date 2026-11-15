@@ -1,6 +1,10 @@
-﻿# DnD Machine
+# DnD Machine
 
 A Dungeon Master companion for in-person tabletop sessions. It runs as a small Windows desktop app.
+
+## Download
+
+Get the latest `.exe` or installer from the [Releases page](../../releases/latest) (Windows only). No install of Node or Rust needed.
 
 ## What it does
 

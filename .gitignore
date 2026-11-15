@@ -22,3 +22,14 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# folders
+adventures/
+sessions/
+# Not needed to run the app
+ROADMAP.md
+dnd-session-*.json
+
+# Binaries go in GitHub Releases, not the repo
+*.exe
+*.msi
