@@ -1,0 +1,35 @@
+﻿# DnD Machine
+
+A Dungeon Master companion for in-person tabletop sessions. It runs as a small Windows desktop app.
+
+## What it does
+
+- **Combat**: initiative order, round counter, hit points (with temporary HP), conditions that count down, concentration reminders, death saves, and undo.
+- **Party**: your players' characters with class presets, ability scores, saving throws, skills, weapons, spells and spell slots, hit dice, XP and level-up, inspiration and exhaustion. Saves, skills and attacks roll with one click (normal, advantage or disadvantage). HP stays in sync with combat.
+- **Encounters**: prepare monster groups ahead of time and send them to combat with one click.
+- **Story**: an adventure laid out as scenes. Each scene has DM notes, checks that roll for the whole party (skills, saves, ability checks, trap damage), a button to start its fight, and its NPCs and loot. Scenes can be edited, reordered and ticked off. **Import adventure** adds an adventure file without replacing anything; `adventures/a-most-potent-brew.json` is a ready-made one.
+- **Session**: free-form notes, an NPC list and a loot list.
+- **Sidebar**: dice roller (`2d6+3`, `4d6kh3`, advantage/disadvantage), countdown timers and a session log.
+- **Appearance**: themes (Tavern Night, Parchment, Daylight, Underdark, High contrast), body and heading fonts (three fantasy fonts are built in, or use any font installed on the PC), interface size, corner roundness and every color. It warns when a color combination is hard to read. Themes can be exported and shared.
+
+Everything saves automatically. Use **Export** / **Import** to back up a session or move it to another PC.
+
+Shortcuts on the Combat tab: `N` = next turn, `Ctrl+Z` = undo. In a damage box, `Enter` = damage and `Shift+Enter` = heal.
+
+## Develop
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Run in the browser at http://localhost:5173 |
+| `npm run tauri dev` | Run as a desktop window with live reload |
+| `npm test` | Run the unit tests |
+| `npm run tauri build` | Build the `.exe` and installer into `src-tauri/target/release` |
+
+Requires Node.js and the Rust toolchain (`rustup`).
+
+## Layout
+
+- `src/domain/`: game rules with no UI (turn order, damage, dice) and their tests.
+- `src/store.ts`: app state, autosave, export/import.
+- `src/components/`: the screens.
+- `src-tauri/`: the desktop shell.

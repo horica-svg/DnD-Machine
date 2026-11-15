@@ -1,0 +1,660 @@
+{
+  "app": "dndmachine",
+  "version": 1,
+  "combat": {
+    "combatants": [
+      {
+        "id": "9b46a557-1bad-4ce6-853d-09083cfa971d",
+        "kind": "pc",
+        "initiative": 2,
+        "initBonus": 0,
+        "hp": 10,
+        "maxHp": 10,
+        "tempHp": 0,
+        "ac": 13,
+        "conditions": [],
+        "concentrating": false,
+        "deathSaves": {
+          "successes": 0,
+          "failures": 0
+        },
+        "notes": "",
+        "name": "amobius",
+        "pcId": "07f221a8-a809-40b4-b2ae-00cb17cb817f"
+      },
+      {
+        "id": "c3c20f69-4a6d-42c9-a828-e57613aa5d9c",
+        "kind": "pc",
+        "initiative": 19,
+        "initBonus": 0,
+        "hp": 8,
+        "maxHp": 8,
+        "tempHp": 0,
+        "ac": 12,
+        "conditions": [],
+        "concentrating": false,
+        "deathSaves": {
+          "successes": 0,
+          "failures": 0
+        },
+        "notes": "",
+        "name": "personaj",
+        "pcId": "5e9d9cf3-3c0b-486e-aa72-c47577e5174f"
+      },
+      {
+        "id": "8b13c18f-6f0a-45a9-88fb-dc12f43ebad1",
+        "kind": "pc",
+        "initiative": 18,
+        "initBonus": 0,
+        "hp": 10,
+        "maxHp": 10,
+        "tempHp": 0,
+        "ac": 13,
+        "conditions": [],
+        "concentrating": false,
+        "deathSaves": {
+          "successes": 0,
+          "failures": 0
+        },
+        "notes": "",
+        "name": "hector",
+        "pcId": "363c8f67-4e8f-4108-a68a-2c516e00dafe"
+      },
+      {
+        "id": "620eca0b-0bf3-40b4-9a56-98339686a26a",
+        "kind": "pc",
+        "initiative": 19,
+        "initBonus": 0,
+        "hp": 12,
+        "maxHp": 12,
+        "tempHp": 0,
+        "ac": 16,
+        "conditions": [],
+        "concentrating": false,
+        "deathSaves": {
+          "successes": 0,
+          "failures": 0
+        },
+        "notes": "",
+        "name": "muiustu pulii mele",
+        "pcId": "867b6b1f-4ae9-44ed-b05e-1a50927b04a9"
+      },
+      {
+        "id": "f3fd70fc-ecec-4eb1-aa43-fed2ac04581d",
+        "kind": "pc",
+        "initiative": 5,
+        "initBonus": 0,
+        "hp": 10,
+        "maxHp": 10,
+        "tempHp": 0,
+        "ac": 16,
+        "conditions": [],
+        "concentrating": false,
+        "deathSaves": {
+          "successes": 0,
+          "failures": 0
+        },
+        "notes": "",
+        "name": "pula mea",
+        "pcId": "caa212b7-44d8-49f0-bdec-80f801c70345"
+      },
+      {
+        "id": "4168faf8-0fe8-44b4-8706-b0a3362cc6e0",
+        "kind": "monster",
+        "initiative": 5,
+        "initBonus": 2,
+        "hp": 7,
+        "maxHp": 7,
+        "tempHp": 0,
+        "ac": 12,
+        "conditions": [],
+        "concentrating": false,
+        "deathSaves": {
+          "successes": 0,
+          "failures": 0
+        },
+        "notes": "",
+        "name": "Giant Rat 1"
+      },
+      {
+        "id": "62e5ce39-9a59-484a-bfa6-119286cc2246",
+        "kind": "monster",
+        "initiative": 14,
+        "initBonus": 2,
+        "hp": 7,
+        "maxHp": 7,
+        "tempHp": 0,
+        "ac": 12,
+        "conditions": [],
+        "concentrating": false,
+        "deathSaves": {
+          "successes": 0,
+          "failures": 0
+        },
+        "notes": "",
+        "name": "Giant Rat 2"
+      },
+      {
+        "id": "b0833178-ffe9-48fc-ae6f-da4aa5c7e7a7",
+        "kind": "monster",
+        "initiative": 10,
+        "initBonus": 2,
+        "hp": 7,
+        "maxHp": 7,
+        "tempHp": 0,
+        "ac": 12,
+        "conditions": [],
+        "concentrating": false,
+        "deathSaves": {
+          "successes": 0,
+          "failures": 0
+        },
+        "notes": "",
+        "name": "Giant Rat 3"
+      },
+      {
+        "id": "e1d3ee76-de19-4f49-b217-ffe80057592d",
+        "kind": "monster",
+        "initiative": 14,
+        "initBonus": 2,
+        "hp": 7,
+        "maxHp": 7,
+        "tempHp": 0,
+        "ac": 12,
+        "conditions": [],
+        "concentrating": false,
+        "deathSaves": {
+          "successes": 0,
+          "failures": 0
+        },
+        "notes": "",
+        "name": "Giant Rat 4"
+      },
+      {
+        "id": "94204343-4c0e-47eb-8483-82e465b56a70",
+        "kind": "monster",
+        "initiative": 15,
+        "initBonus": 2,
+        "hp": 7,
+        "maxHp": 7,
+        "tempHp": 0,
+        "ac": 12,
+        "conditions": [],
+        "concentrating": false,
+        "deathSaves": {
+          "successes": 0,
+          "failures": 0
+        },
+        "notes": "",
+        "name": "Giant Rat 5"
+      },
+      {
+        "id": "17a44372-f9da-4859-9d53-eca15aa26a33",
+        "kind": "monster",
+        "initiative": 4,
+        "initBonus": 2,
+        "hp": 7,
+        "maxHp": 7,
+        "tempHp": 0,
+        "ac": 12,
+        "conditions": [],
+        "concentrating": false,
+        "deathSaves": {
+          "successes": 0,
+          "failures": 0
+        },
+        "notes": "",
+        "name": "Giant Rat 6"
+      },
+      {
+        "id": "92a727df-fd8c-4e24-9f10-d3871efc32dc",
+        "kind": "monster",
+        "initiative": 8,
+        "initBonus": 2,
+        "hp": 7,
+        "maxHp": 7,
+        "tempHp": 0,
+        "ac": 12,
+        "conditions": [],
+        "concentrating": false,
+        "deathSaves": {
+          "successes": 0,
+          "failures": 0
+        },
+        "notes": "",
+        "name": "Giant Rat 7"
+      },
+      {
+        "id": "c04590e8-0569-4cc3-8172-3ea31a30f243",
+        "kind": "monster",
+        "initiative": 20,
+        "initBonus": 2,
+        "hp": 7,
+        "maxHp": 7,
+        "tempHp": 0,
+        "ac": 12,
+        "conditions": [],
+        "concentrating": false,
+        "deathSaves": {
+          "successes": 0,
+          "failures": 0
+        },
+        "notes": "",
+        "name": "Giant Rat 8"
+      }
+    ],
+    "turnId": "c04590e8-0569-4cc3-8172-3ea31a30f243",
+    "round": 1,
+    "active": true
+  },
+  "party": [
+    {
+      "id": "07f221a8-a809-40b4-b2ae-00cb17cb817f",
+      "name": "amobius",
+      "player": "antonio",
+      "className": "Druid",
+      "level": 1,
+      "ac": 13,
+      "hp": 10,
+      "maxHp": 10,
+      "tempHp": 0,
+      "initBonus": 0,
+      "passivePerception": 10,
+      "slots": [
+        {
+          "max": 2,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "5e9d9cf3-3c0b-486e-aa72-c47577e5174f",
+      "name": "personaj",
+      "player": "cristi",
+      "className": "Wizard",
+      "level": 1,
+      "ac": 12,
+      "hp": 8,
+      "maxHp": 8,
+      "tempHp": 0,
+      "initBonus": 0,
+      "passivePerception": 10,
+      "slots": [
+        {
+          "max": 2,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        }
+      ],
+      "notes": "e muist (medese)"
+    },
+    {
+      "id": "363c8f67-4e8f-4108-a68a-2c516e00dafe",
+      "name": "hector",
+      "player": "teo",
+      "className": "warlock",
+      "level": 1,
+      "ac": 13,
+      "hp": 10,
+      "maxHp": 10,
+      "tempHp": 0,
+      "initBonus": 0,
+      "passivePerception": 10,
+      "slots": [
+        {
+          "max": 1,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "867b6b1f-4ae9-44ed-b05e-1a50927b04a9",
+      "name": "muiustu oulii mele",
+      "player": "vald",
+      "className": "fighter",
+      "level": 1,
+      "ac": 16,
+      "hp": 12,
+      "maxHp": 12,
+      "tempHp": 0,
+      "initBonus": 0,
+      "passivePerception": 10,
+      "slots": [
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "caa212b7-44d8-49f0-bdec-80f801c70345",
+      "name": "pula mea",
+      "player": "alexandra",
+      "className": "cleric",
+      "level": 1,
+      "ac": 16,
+      "hp": 10,
+      "maxHp": 10,
+      "tempHp": 0,
+      "initBonus": 0,
+      "passivePerception": 10,
+      "slots": [
+        {
+          "max": 2,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        },
+        {
+          "max": 0,
+          "used": 0
+        }
+      ],
+      "notes": ""
+    }
+  ],
+  "encounters": [
+    {
+      "id": "c71a7a36-4c5b-4cd9-aeda-5ce096359cfe",
+      "name": "1. Beer Cellar - Giant Rats",
+      "monsters": [
+        {
+          "id": "e8fc1201-4adb-4054-9048-6db7dca0e31e",
+          "name": "Giant Rat",
+          "count": 8,
+          "maxHp": 7,
+          "ac": 12,
+          "initBonus": 2
+        }
+      ],
+      "notes": "PDF p.2. Room is pitch dark and cluttered with barrels. The rats wait until more than half the party is inside, then ambush. DC 10 Wisdom (Perception) to spot them first; if nobody succeeds the rats get a surprise round. No tactics: they just swarm. After 5 rats die the rest flee through the hole in the wall, and any that escape are killed by the blade trap in the Mosaic Corridor. Giant Rat: bite +4, 1d4+2 piercing; Pack Tactics (advantage if an ally is within 5 ft of the target); darkvision 60 ft."
+    },
+    {
+      "id": "d927f3ba-8026-4630-a50f-06486812ca4f",
+      "name": "3. Well Room - Giant Centipedes",
+      "monsters": [
+        {
+          "id": "9d3470b7-4d53-4e24-a3ec-ad37981124ad",
+          "name": "Giant Centipede",
+          "count": 3,
+          "maxHp": 4,
+          "ac": 13,
+          "initBonus": 2
+        }
+      ],
+      "notes": "PDF p.3. Only triggered if someone crosses the room without trying to move quietly: the centipedes climb out of the well. They try to knock a character unconscious and drag them down the well to eat. Shaft is 50 ft deep with 10 ft of water at the bottom (breaks a fall). Giant Centipede: bite +4, 1d4+2 piercing, DC 11 Con save or 3d6 poison; a creature dropped to 0 HP by the poison is stable but poisoned and paralyzed for 1 hour."
+    },
+    {
+      "id": "48933fe7-6db6-4281-8d80-f1e623139898",
+      "name": "4. The Lab - Giant Inferno Spider",
+      "monsters": [
+        {
+          "id": "b12ff06b-0920-4118-a62b-aa0d55a907b2",
+          "name": "Giant Inferno Spider",
+          "count": 1,
+          "maxHp": 32,
+          "ac": 14,
+          "initBonus": 2
+        }
+      ],
+      "notes": "PDF p.3-4 (stat block p.4). Large monstrosity, CR 1 (200 XP). Lurks on the ceiling in the SW corner and tries to ambush with Burning Web. Speed 30 ft, climb 30 ft; Spider Climb. Resists fire. Stealth +6, with advantage while hiding on the ceiling. Blindsight 10 ft, darkvision 60 ft, passive Perception 10. FLAMING BITE: +5, reach 5 ft, 6 (1d8+2) piercing, then DC 11 Con save or 7 (2d6) fire. BURNING WEB (recharge 5-6): +5, range 30/60 ft, target Restrained and takes 3 (1d6) fire at the start of each of its turns. Escape: action, DC 12 Strength. The web can be destroyed: AC 10, 5 HP, immune to bludgeoning, poison, fire and psychic. Uses Burning Web whenever it can."
+    },
+    {
+      "id": "bb7bfa70-f63b-4135-bb19-19aea224808e",
+      "name": "5. Storeroom - Enlarged Rat",
+      "monsters": [
+        {
+          "id": "f0d045ca-b6bf-42ee-b04e-2f5c019cf84d",
+          "name": "Giant Rat",
+          "count": 1,
+          "maxHp": 7,
+          "ac": 12,
+          "initBonus": 2
+        }
+      ],
+      "notes": "PDF p.4. A small black rat is drinking a spilled Potion of Enlargement. About 1 minute after the party arrives it grows into a Giant Rat unless they deal with it first."
+    }
+  ],
+  "npcs": [
+    {
+      "id": "75a6083f-307d-46bf-82f2-17065fd62540",
+      "name": "Glowkindle",
+      "role": "Gnome, owner of the Wizard’s Tower Brewing Co.",
+      "notes": "Young but with an impressive beard; white shirt, tight black trousers, green suspenders. Friendly, offers pints of Tashalar Pale Ale. Job: kill the giant rats, find where they came from, stop it happening again. Pays 25 gp per party member. Waits by the trapdoor afterwards, pays up and lets the party keep anything they found."
+    },
+    {
+      "id": "333ed3bd-db77-4f7c-85af-cac35127a09e",
+      "name": "Brewery workers",
+      "role": "Humans and halflings",
+      "notes": "Dressed like their boss. Were digging out a new cellar, knocked through an old wall and got chased out by “black rats the size of dogs”. Only cuts and bruises."
+    },
+    {
+      "id": "df6f2651-5903-4fb2-a9bb-1919521bfd08",
+      "name": "Town innkeepers",
+      "role": "Point the way",
+      "notes": "Will direct adventurers to the brewery if asked politely (and if they buy a drink first). Job notices are posted around town."
+    }
+  ],
+  "loot": [
+    {
+      "id": "46b755d5-a7b2-4ac1-b8d1-5f1c99e9e990",
+      "name": "Tarnished silver plate set (~50 gp once cleaned) - Well Room table, DC 12 Perception or examine the table",
+      "qty": 1,
+      "holder": "Not found yet"
+    },
+    {
+      "id": "77300d96-c4b6-4410-979e-5968419f367a",
+      "name": "Wizard’s spellbook (Detect Magic, Identify, Arcane Lock) - Lab bookcases, DC 13 Perception",
+      "qty": 1,
+      "holder": "Not found yet"
+    },
+    {
+      "id": "1f376a93-c1bc-4c2b-8d5e-779563d4d04f",
+      "name": "Potion of Healing - Storeroom shelves",
+      "qty": 2,
+      "holder": "Not found yet"
+    },
+    {
+      "id": "9d06a782-3a7b-4ea4-b856-cb45a0f3fbf9",
+      "name": "Potion of Invisibility - Storeroom shelves",
+      "qty": 1,
+      "holder": "Not found yet"
+    },
+    {
+      "id": "eddc3a87-80b6-4446-a885-148720c321be",
+      "name": "Potion of Vitality - Storeroom shelves",
+      "qty": 1,
+      "holder": "Not found yet"
+    },
+    {
+      "id": "09a233f1-7370-48bd-bb3c-8f9d4dbaf00f",
+      "name": "Reward from Glowkindle: 25 gp per party member",
+      "qty": 1,
+      "holder": "Paid on return"
+    }
+  ],
+  "notes": "A MOST POTENT BREW (Winghorn Press) - level 1 one-shot, 5e Basic Rules\nMap: PDF p.5   |   Player handout (mosaic riddle): PDF p.6\n\nHOOK (p.2)\nThe Wizard's Tower Brewing Co. has posted jobs around town asking for adventurers. Ask for Glowkindle at the brewery; innkeepers know the way. For new players, start on the road.\n\nMEETING GLOWKINDLE (p.2)\nA mile or two out of town, a large stone building with a bright sign. Glowkindle greets them, pours ale, explains the rats (see NPCs), offers 25 gp each and leads them to the cellar hatch.\n\n1. BEER CELLAR (p.2) -> encounter \"1. Beer Cellar\"\nDark, barrels everywhere, scratching and squeaking. Hole in the far wall (4 ft high, 3 ft wide) visible with darkvision or light.\n\n2. MOSAIC CORRIDOR (p.2-3) - TRAP\nDusty corridor about a foot lower than the cellar. Left: buried, collapsed staircase (upper tower is blocked). Golden verse on the wall that glows faintly even in darkness - give players the handout (p.6).\nFloor ahead: 20 ft mosaic, four 5 ft panels showing sun, sky, hill and river at dawn, midday, evening, night.\nSAFE path: panel 1 = SKY (air), panel 2 = HILL (earth), panel 3 = RIVER (water), panel 4 = FIRE.\nAny other area: DC 12 Dex save, 5 (1d10) damage from a blade, half on success. Triggers every time someone steps on an unsafe spot.\nClue: two halves of a Giant Rat lie on the river section of panels 2 and 3.\n\n3. WELL ROOM (p.3) -> encounter \"3. Well Room\" (only if they are noisy)\nStone well with a frayed rope; thin shaft of sunlight from a collapsed corner. Table of dirty plates: silver set (~50 gp), DC 12 Perception.\n\n4. THE LAB (p.3-4) -> encounter \"4. The Lab\"\nRuined alchemist's workshop, scorch marks, burnt books, singed webbing on the ceiling, charred rat remains underfoot. The spider was created by potions spilled in the Storeroom.\nDC 13 Perception while searching: an undamaged spellbook.\n\n5. STOREROOM (p.4) -> encounter \"5. Storeroom\"\nShelves of smashed bottles. A small black rat is lapping up \"...tion of enlargement\" - it becomes a Giant Rat in about 1 minute. Another empty bottle: \"Essence of Fire Ele...\" (explains the spider).\nStill on the shelves: 2 Potions of Healing, Potion of Invisibility, Potion of Vitality.\n(The rats were ordinary rats that drank the enlargement potion.)\n\nWRAP-UP (p.4)\nGlowkindle waits by the trapdoor, wants the story over a pint, pays 25 gp each, and lets them keep the loot.\nXP: +100 XP each, or enough to reach level 2, whichever is higher.\nWhat's next: more people may want to hire them now, or the reward funds their next adventure.\n",
+  "log": [
+    {
+      "id": "ff9cf4f5-0876-4ba3-9a53-9e715ae50451",
+      "time": 1794681737390,
+      "text": "Combat begins — round 1",
+      "kind": "alert"
+    },
+    {
+      "id": "4f26037d-48c8-4eee-9bfb-7a7069f9959e",
+      "time": 1794681674477,
+      "text": "Encounter \"1. Beer Cellar - Giant Rats\" added to combat",
+      "kind": "info"
+    },
+    {
+      "id": "0ab846c8-cc94-4bbc-bf04-fdd9ff279880",
+      "time": 1794668993151,
+      "text": "Combat begins — round 1",
+      "kind": "alert"
+    },
+    {
+      "id": "e1ad74b3-d37b-4682-a328-b0faeab10f02",
+      "time": 1794668986899,
+      "text": "Encounter \"1. Beer Cellar - Giant Rats\" added to combat",
+      "kind": "info"
+    }
+  ],
+  "timers": []
+}

@@ -1,0 +1,333 @@
+{
+  "app": "dndmachine-adventure",
+  "version": 1,
+  "name": "A Most Potent Brew",
+  "source": "A Most Potent Brew by Richard Jansen-Parkes (Winghorn Press, DMs Guild). DM summary for private use; page numbers refer to the PDF.",
+  "scenes": [
+    {
+      "id": "scene-set-up",
+      "title": "Set-up",
+      "pdfRef": "p.2",
+      "dmNotes": "The Wizard's Tower Brewing Co., a craft brewery known for its summer ales, needs adventurers. The owner has put notices on job boards around town and asked innkeepers to spread the word.\n\nThe party can pick up the job from a notice board, from talk in a tavern, or from a friend. Whoever tells them says to ask for Glowkindle at the brewery. Innkeepers will point the way if asked politely, more readily after the party buys a drink.\n\nWith new players, skip this and start on the road to the brewery.",
+      "checks": [],
+      "encounterId": "",
+      "npcIds": [
+        "df6f2651-5903-4fb2-a9bb-1919521bfd08"
+      ],
+      "lootIds": [],
+      "done": false
+    },
+    {
+      "id": "scene-meeting-glowkindle",
+      "title": "Meeting Glowkindle",
+      "pdfRef": "p.2",
+      "dmNotes": "The brewery is a large stone building on a low hill, a mile or two out of town along a dirt road, with barns on either side and a bright painted sign by the door.\n\nGlowkindle, the gnome owner, answers the door. Once he realises the party are adventurers he takes them to a small bar in the corner, pours pints of Tashalar Pale Ale and explains:\n- The brewery is doing well, so he had workmen dig out more cellar space.\n- They broke through an old wall, part of some buried ruin, and were chased out by black rats the size of dogs.\n- Nobody was badly hurt, but the cellars can't be used until the rats are gone.\n- He doesn't know where the rats came from. The brewery is named after an old wizard's tower that stood on this spot, so it may be connected.\n\nThe job: get rid of the rats, find out where they came from, and make sure it doesn't happen again. Pay is 25 gp for each party member. If they agree, he leads them to a hatch in the floor of the brewing room and wishes them luck.",
+      "checks": [],
+      "encounterId": "",
+      "npcIds": [
+        "75a6083f-307d-46bf-82f2-17065fd62540",
+        "333ed3bd-db77-4f7c-85af-cac35127a09e"
+      ],
+      "lootIds": [],
+      "done": false
+    },
+    {
+      "id": "scene-1-beer-cellar",
+      "title": "1. Beer Cellar",
+      "pdfRef": "p.2",
+      "dmNotes": "A cool, dry cellar that smells of beer and damp fur, reached by creaking wooden stairs. It is completely dark, and barrels and casks block the view across the room. The far side is clearer: a dirt floor scattered with stones and workmen's tools. Claws scrabble and something squeaks in the dark.\n\nWith darkvision or a light, the party can see the hole in the far wall, about 4 ft high and 3 ft wide.\n\nEight Giant Rats hide in the shadows and behind the barrels. They wait until more than half the party is in the room, then attack.\n\nIn the fight the rats just swarm. Once five are dead, the rest run for the hole in the wall. Any that get away are killed by the blade trap in the Mosaic Corridor.",
+      "checks": [
+        {
+          "id": "check-1",
+          "label": "Spot the rats before they ambush",
+          "dc": 10,
+          "roll": {
+            "kind": "skill",
+            "skill": "perception"
+          },
+          "damage": "",
+          "note": "Only characters already in the room roll. If nobody succeeds, the rats get a surprise round."
+        }
+      ],
+      "encounterId": "c71a7a36-4c5b-4cd9-aeda-5ce096359cfe",
+      "npcIds": [],
+      "lootIds": [],
+      "done": false
+    },
+    {
+      "id": "scene-2-mosaic-corridor",
+      "title": "2. Mosaic Corridor",
+      "pdfRef": "p.2-3, handout p.6",
+      "dmNotes": "Through the hole is a dusty stone corridor, its floor about a foot lower than the cellar. This is the basement of the old Wizard's Tower.\n\nTo the left, a staircase is buried under collapsed masonry and earth: the upper floors can't be reached. To the right the corridor turns a corner. Golden writing on the wall glows faintly even in darkness. It is a four-part verse in Common: give the players the handout (p.6).\n\nPast the corner the corridor ends in two doorways, one ahead and one to the left. Before them, a 20 ft stretch of floor is a mosaic of a country scene (sun, sky, hillside, river) in four 5 ft panels, each showing a different time of day.\n\nClue: when the party gets close, they see a Giant Rat cut in two, lying on the river part of the second and third panels.\n\nThe mosaic is a trap. Each panel has one safe area, matching the element in that part of the verse:\n- Panel 1: Air (the sky)\n- Panel 2: Earth (the hill)\n- Panel 3: Water (the river)\n- Panel 4: Fire (the fire)\n\nStepping anywhere else makes a large blade sweep across. The trap goes off every time someone stands on an unsafe area.",
+      "checks": [
+        {
+          "id": "check-2",
+          "label": "Blade trap: a creature steps on an unsafe part of the mosaic",
+          "dc": 12,
+          "roll": {
+            "kind": "save",
+            "ability": "dex"
+          },
+          "damage": "1d10",
+          "note": "Roll only for the characters who stepped wrong. Full damage on a failure, half on a success."
+        }
+      ],
+      "encounterId": "",
+      "npcIds": [],
+      "lootIds": [],
+      "done": false
+    },
+    {
+      "id": "scene-3-well-room",
+      "title": "3. Well Room",
+      "pdfRef": "p.3",
+      "dmNotes": "A small room with a large stone well in the middle. The well has a wooden handle and the rotten remains of a frayed rope hanging into the shaft. In the far right corner the ceiling has partly fallen in, and a thin shaft of sunlight comes through. On the far left is a plain wooden table covered in dirty plates, buckets and old tableware.\n\nSeveral of the plates are tarnished silver. Cleaned up, the set is worth about 50 gp. A character who examines the table finds them without a roll.\n\nAnyone who crosses the room without trying to move quietly draws three Giant Centipedes up out of the well. They try to knock a character unconscious and drag them down the well to eat later.\n\nThe well shaft is 50 ft deep, with about 10 ft of standing water at the bottom that breaks a fall.",
+      "checks": [
+        {
+          "id": "check-3",
+          "label": "Notice the silver plates while searching the room",
+          "dc": 12,
+          "roll": {
+            "kind": "skill",
+            "skill": "perception"
+          },
+          "damage": "",
+          "note": "Not needed if a character looks at the table directly."
+        },
+        {
+          "id": "check-4",
+          "label": "Centipede bite: resist the poison",
+          "dc": 11,
+          "roll": {
+            "kind": "save",
+            "ability": "con"
+          },
+          "damage": "3d6",
+          "note": "Roll for the bitten character only. On a failure, 3d6 poison damage; if that drops them to 0 HP they are stable but poisoned and paralyzed for 1 hour."
+        }
+      ],
+      "encounterId": "d927f3ba-8026-4630-a50f-06486812ca4f",
+      "npcIds": [],
+      "lootIds": [
+        "46b755d5-a7b2-4ac1-b8d1-5f1c99e9e990"
+      ],
+      "done": false
+    },
+    {
+      "id": "scene-4-the-lab",
+      "title": "4. The Lab",
+      "pdfRef": "p.3-4",
+      "dmNotes": "What was once a lab or workroom. To the left is a rotting desk and broken alchemical glassware. Tall bookcases stand back to back in the middle of the room. Everything is scorched: burn marks, the smell of smoke and burnt meat, blackened furniture, a heap of books turned to ash, and singed webbing hanging from the ceiling. Just inside the door, something crunches underfoot: the charred back half of a Giant Rat.\n\nA Giant Inferno Spider lurks in the shadows of the southwest corner. It is about eight feet across and was made by potions spilled in the Storeroom. It hides on the ceiling, where it has advantage on Stealth checks (Stealth +6), creeps closer, and tries to ambush a character with Burning Web. It uses Burning Web as often as it can.\n\nIts stat block (p.4) is in the Fight section below; the checks cover its bite and web.\n\nMost of the books and equipment are ruined. One book is untouched: a wizard's spellbook with Detect Magic, Identify and Arcane Lock.",
+      "checks": [
+        {
+          "id": "check-5",
+          "label": "Flaming Bite: resist the fire",
+          "dc": 11,
+          "roll": {
+            "kind": "save",
+            "ability": "con"
+          },
+          "damage": "2d6",
+          "note": "Roll for the bitten character only. Fire damage on a failure, none on a success."
+        },
+        {
+          "id": "check-6",
+          "label": "Break free of the Burning Web",
+          "dc": 12,
+          "roll": {
+            "kind": "ability",
+            "ability": "str"
+          },
+          "damage": "",
+          "note": "Takes the restrained character’s action. Success bursts the web."
+        },
+        {
+          "id": "check-7",
+          "label": "Burning Web: fire damage at the start of a restrained character’s turn",
+          "dc": 0,
+          "roll": null,
+          "damage": "1d6",
+          "note": "No roll to avoid it."
+        },
+        {
+          "id": "check-8",
+          "label": "Find the undamaged spellbook while searching the room",
+          "dc": 13,
+          "roll": {
+            "kind": "skill",
+            "skill": "perception"
+          },
+          "damage": "",
+          "note": ""
+        }
+      ],
+      "encounterId": "48933fe7-6db6-4281-8d80-f1e623139898",
+      "npcIds": [],
+      "lootIds": [
+        "77300d96-c4b6-4410-979e-5968419f367a"
+      ],
+      "done": false
+    },
+    {
+      "id": "scene-5-storeroom",
+      "title": "5. Storeroom",
+      "pdfRef": "p.4",
+      "dmNotes": "A small room with sturdy wooden shelves along the back wall. Most of the bottles and vials they held are now broken glass on the floor.\n\nA small black rat is lapping up what is left in a broken dark blue bottle. The torn label ends in \"-tion of enlargement\". About one minute after the party arrives, the rat turns into a Giant Rat unless they deal with it first.\n\nAnother smashed, empty bottle on the floor is labelled \"Essence of Fire Ele-\". This is what made the spider. The giant rats were ordinary rats that drank the enlargement potion.\n\nA few bottles are still intact on the shelves: two Potions of Healing, a Potion of Invisibility and a Potion of Vitality.",
+      "checks": [],
+      "encounterId": "bb7bfa70-f63b-4135-bb19-19aea224808e",
+      "npcIds": [],
+      "lootIds": [
+        "1f376a93-c1bc-4c2b-8d5e-779563d4d04f",
+        "9d06a782-3a7b-4ea4-b856-cb45a0f3fbf9",
+        "eddc3a87-80b6-4446-a885-148720c321be"
+      ],
+      "done": false
+    },
+    {
+      "id": "scene-returning-to-glowkindle",
+      "title": "Returning to Glowkindle",
+      "pdfRef": "p.4",
+      "dmNotes": "Glowkindle is waiting anxiously by the trapdoor. He wants to hear the whole story, ideally over a pint or two.\n\nHe pays the party gladly and lets them keep anything valuable they found in the old cellars.\n\nEach character who helped clear the cellars gets 100 XP, or enough XP to reach 2nd level, whichever is more. Enter it on the Party tab.",
+      "checks": [],
+      "encounterId": "",
+      "npcIds": [
+        "75a6083f-307d-46bf-82f2-17065fd62540"
+      ],
+      "lootIds": [
+        "09a233f1-7370-48bd-bb3c-8f9d4dbaf00f"
+      ],
+      "done": false
+    },
+    {
+      "id": "scene-what-s-next",
+      "title": "What's next",
+      "pdfRef": "p.4",
+      "dmNotes": "Ways to carry on from here:\n- With a finished job behind them, more people may want to hire the party.\n- The reward may be enough to fund an adventure of their own in the wild.",
+      "checks": [],
+      "encounterId": "",
+      "npcIds": [],
+      "lootIds": [],
+      "done": false
+    }
+  ],
+  "encounters": [
+    {
+      "id": "c71a7a36-4c5b-4cd9-aeda-5ce096359cfe",
+      "name": "1. Beer Cellar - Giant Rats",
+      "monsters": [
+        {
+          "id": "e8fc1201-4adb-4054-9048-6db7dca0e31e",
+          "name": "Giant Rat",
+          "count": 8,
+          "maxHp": 7,
+          "ac": 12,
+          "initBonus": 2
+        }
+      ],
+      "notes": "PDF p.2. Room is pitch dark and cluttered with barrels. The rats wait until more than half the party is inside, then ambush. DC 10 Wisdom (Perception) to spot them first; if nobody succeeds the rats get a surprise round. No tactics: they just swarm. After 5 rats die the rest flee through the hole in the wall, and any that escape are killed by the blade trap in the Mosaic Corridor. Giant Rat: bite +4, 1d4+2 piercing; Pack Tactics (advantage if an ally is within 5 ft of the target); darkvision 60 ft."
+    },
+    {
+      "id": "d927f3ba-8026-4630-a50f-06486812ca4f",
+      "name": "3. Well Room - Giant Centipedes",
+      "monsters": [
+        {
+          "id": "9d3470b7-4d53-4e24-a3ec-ad37981124ad",
+          "name": "Giant Centipede",
+          "count": 3,
+          "maxHp": 4,
+          "ac": 13,
+          "initBonus": 2
+        }
+      ],
+      "notes": "PDF p.3. Only triggered if someone crosses the room without trying to move quietly: the centipedes climb out of the well. They try to knock a character unconscious and drag them down the well to eat. Shaft is 50 ft deep with 10 ft of water at the bottom (breaks a fall). Giant Centipede: bite +4, 1d4+2 piercing, DC 11 Con save or 3d6 poison; a creature dropped to 0 HP by the poison is stable but poisoned and paralyzed for 1 hour."
+    },
+    {
+      "id": "48933fe7-6db6-4281-8d80-f1e623139898",
+      "name": "4. The Lab - Giant Inferno Spider",
+      "monsters": [
+        {
+          "id": "b12ff06b-0920-4118-a62b-aa0d55a907b2",
+          "name": "Giant Inferno Spider",
+          "count": 1,
+          "maxHp": 32,
+          "ac": 14,
+          "initBonus": 2
+        }
+      ],
+      "notes": "PDF p.3-4 (stat block p.4). Large monstrosity, CR 1 (200 XP). Lurks on the ceiling in the SW corner and tries to ambush with Burning Web. Speed 30 ft, climb 30 ft; Spider Climb. Resists fire. Stealth +6, with advantage while hiding on the ceiling. Blindsight 10 ft, darkvision 60 ft, passive Perception 10. FLAMING BITE: +5, reach 5 ft, 6 (1d8+2) piercing, then DC 11 Con save or 7 (2d6) fire. BURNING WEB (recharge 5-6): +5, range 30/60 ft, target Restrained and takes 3 (1d6) fire at the start of each of its turns. Escape: action, DC 12 Strength. The web can be destroyed: AC 10, 5 HP, immune to bludgeoning, poison, fire and psychic. Uses Burning Web whenever it can."
+    },
+    {
+      "id": "bb7bfa70-f63b-4135-bb19-19aea224808e",
+      "name": "5. Storeroom - Enlarged Rat",
+      "monsters": [
+        {
+          "id": "f0d045ca-b6bf-42ee-b04e-2f5c019cf84d",
+          "name": "Giant Rat",
+          "count": 1,
+          "maxHp": 7,
+          "ac": 12,
+          "initBonus": 2
+        }
+      ],
+      "notes": "PDF p.4. A small black rat is drinking a spilled Potion of Enlargement. About 1 minute after the party arrives it grows into a Giant Rat unless they deal with it first."
+    }
+  ],
+  "npcs": [
+    {
+      "id": "75a6083f-307d-46bf-82f2-17065fd62540",
+      "name": "Glowkindle",
+      "role": "Gnome, owner of the Wizard’s Tower Brewing Co.",
+      "notes": "Young but with an impressive beard; white shirt, tight black trousers, green suspenders. Friendly, offers pints of Tashalar Pale Ale. Job: kill the giant rats, find where they came from, stop it happening again. Pays 25 gp per party member. Waits by the trapdoor afterwards, pays up and lets the party keep anything they found."
+    },
+    {
+      "id": "333ed3bd-db77-4f7c-85af-cac35127a09e",
+      "name": "Brewery workers",
+      "role": "Humans and halflings",
+      "notes": "Dressed like their boss. Were digging out a new cellar, knocked through an old wall and got chased out by “black rats the size of dogs”. Only cuts and bruises."
+    },
+    {
+      "id": "df6f2651-5903-4fb2-a9bb-1919521bfd08",
+      "name": "Town innkeepers",
+      "role": "Point the way",
+      "notes": "Will direct adventurers to the brewery if asked politely (and if they buy a drink first). Job notices are posted around town."
+    }
+  ],
+  "loot": [
+    {
+      "id": "46b755d5-a7b2-4ac1-b8d1-5f1c99e9e990",
+      "name": "Tarnished silver plate set (~50 gp once cleaned) - Well Room table, DC 12 Perception or examine the table",
+      "qty": 1,
+      "holder": "Not found yet"
+    },
+    {
+      "id": "77300d96-c4b6-4410-979e-5968419f367a",
+      "name": "Wizard’s spellbook (Detect Magic, Identify, Arcane Lock) - Lab bookcases, DC 13 Perception",
+      "qty": 1,
+      "holder": "Not found yet"
+    },
+    {
+      "id": "1f376a93-c1bc-4c2b-8d5e-779563d4d04f",
+      "name": "Potion of Healing - Storeroom shelves",
+      "qty": 2,
+      "holder": "Not found yet"
+    },
+    {
+      "id": "9d06a782-3a7b-4ea4-b856-cb45a0f3fbf9",
+      "name": "Potion of Invisibility - Storeroom shelves",
+      "qty": 1,
+      "holder": "Not found yet"
+    },
+    {
+      "id": "eddc3a87-80b6-4446-a885-148720c321be",
+      "name": "Potion of Vitality - Storeroom shelves",
+      "qty": 1,
+      "holder": "Not found yet"
+    },
+    {
+      "id": "09a233f1-7370-48bd-bb3c-8f9d4dbaf00f",
+      "name": "Reward from Glowkindle: 25 gp per party member",
+      "qty": 1,
+      "holder": "Paid on return"
+    }
+  ]
+}
