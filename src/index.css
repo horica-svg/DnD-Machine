@@ -1307,3 +1307,32 @@ table.grid td input:not(.num) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Main menu */
+.menu {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+  text-align: center;
+}
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.86rem;
+  align-items: center;
+  margin-top: 2rem;
+}
+.menu-card {
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.2rem 1.5rem;
+  margin-top: 1.5rem;
+}
+.menu-card .steps li {
+  margin-bottom: 0.7rem;
+}
+.menu-back {
+  margin-top: 1rem;
+}

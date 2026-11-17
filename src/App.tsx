@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AppearancePanel } from './components/AppearancePanel'
 import { CombatTab, ConditionList } from './components/CombatTab'
+import { MainMenu } from './components/MainMenu'
 import { EncountersTab } from './components/EncountersTab'
 import { PartyTab } from './components/PartyTab'
 import { SessionTab } from './components/SessionTab'
@@ -16,6 +17,7 @@ const isTyping = (el: EventTarget | null) =>
   el instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)
 
 export default function App() {
+  const [inMenu, setInMenu] = useState(true)
   const [tab, setTab] = useState<Tab>('Combat')
   const [appearanceOpen, setAppearanceOpen] = useState(false)
   const closeAppearance = useCallback(() => setAppearanceOpen(false), [])
@@ -49,10 +51,23 @@ export default function App() {
     if (error) alert(error)
   }
 
+  if (inMenu) {
+    return (
+      <MainMenu
+        onStart={() => {
+          setTab('Combat')
+          setInMenu(false)
+        }}
+      />
+    )
+  }
+
   return (
     <div className="app">
       <header className="topbar">
-        <h1>DnD Machine</h1>
+        <h1 title="Back to the main menu" style={{ cursor: 'pointer' }} onClick={() => setInMenu(true)}>
+          DnD Machine
+        </h1>
         <nav className="tabs" aria-label="Sections">
           {TABS.map((t) => (
             <button key={t} className={t === tab ? 'active' : ''} aria-current={t === tab ? 'page' : undefined} onClick={() => setTab(t)}>

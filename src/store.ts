@@ -115,6 +115,8 @@ interface Actions {
   clearRolls: () => void
 
   exportData: () => string
+  /** Empties the whole session (party, story, notes, combat). */
+  resetSession: () => void
   /** Replaces the whole session. Returns an error message when the file is not usable. */
   importData: (json: string) => string | null
 }
@@ -548,6 +550,8 @@ export const useStore = create<AppState>()(
           }
         },
         clearRolls: () => set({ rolls: [] }),
+
+        resetSession: () => set({ ...emptySession, undoStack: [], rolls: [] }),
 
         exportData: () => JSON.stringify({ app: 'dndmachine', version: 1, ...pick(get()) }, null, 2),
 
