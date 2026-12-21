@@ -15,17 +15,16 @@ import {
   startCombat,
 } from './domain/combat'
 import { roll, rollDie } from './domain/dice'
+import { fitRect, normalizeBuilding } from './domain/map'
 import { DEFAULT_ABILITIES, fmtMod, normalizePc } from './domain/characters'
 import {
   describeCheck,
-  mergeAdventure,
   normalizeScene,
-  parseAdventure,
   rollGroupCheck,
-  toAdventurePack,
   type CheckResult,
 } from './domain/story'
 import type {
+  Building,
   Scene,
   CombatState,
   Combatant,
@@ -33,6 +32,7 @@ import type {
   Id,
   LogEntry,
   LootItem,
+  MapItem,
   Npc,
   PlayerCharacter,
   RollEntry,
@@ -40,7 +40,9 @@ import type {
 } from './domain/types'
 
 /** Everything that is saved to disk and included in an export. */
-interface SessionData {
+export interface SessionData {
+  title: string
+  premise: string
   combat: CombatState
   party: PlayerCharacter[]
   encounters: Encounter[]
@@ -52,9 +54,30 @@ interface SessionData {
   scenes: Scene[]
   /** '' when no scene is selected. */
   activeSceneId: Id
+  /** Buildings on the town map, each with its interior. */
+  buildings: Building[]
+}
+
+/** An adventure that is saved but not open. */
+export interface SavedAdventure {
+  id: Id
+  savedAt: number
+  data: SessionData
+}
+
+export interface AdventureSetup {
+  title: string
+  premise: string
+  players: number
+  level: number
+  firstScene: string
 }
 
 interface Actions {
+  /** Adds a building to the town map and returns its id. */
+  addBuilding: (rect: Pick<MapItem, 'x' | 'y' | 'w' | 'h'>) => Id
+  updateBuilding: (id: Id, patch: Partial<Building>) => void
+  removeBuilding: (id: Id) => void
   addScene: () => void
   updateScene: (id: Id, patch: Partial<Scene>) => void
   removeScene: (id: Id) => void
@@ -63,9 +86,6 @@ interface Actions {
   setActiveScene: (id: Id) => void
   /** Rolls a scene's check for every party member and logs the results. */
   rollSceneCheck: (sceneId: Id, checkId: Id) => CheckResult[]
-  /** Adds an adventure file to the session. Returns a summary, or an error message. */
-  importAdventure: (json: string) => { error: string } | { summary: string }
-  exportAdventure: (name: string) => string
 
   addCombatant: (input: Partial<Combatant> & { name: string }, count?: number) => void
   updateCombatant: (id: Id, patch: Partial<Combatant>) => void
@@ -100,6 +120,7 @@ interface Actions {
   updateLoot: (id: Id, patch: Partial<LootItem>) => void
   removeLoot: (id: Id) => void
   setNotes: (notes: string) => void
+  setPremise: (premise: string) => void
 
   addLog: (text: string, kind?: LogEntry['kind']) => void
   clearLog: () => void
@@ -115,15 +136,20 @@ interface Actions {
   clearRolls: () => void
 
   exportData: () => string
-  /** Empties the whole session (party, story, notes, combat). */
-  resetSession: () => void
-  /** Replaces the whole session. Returns an error message when the file is not usable. */
+  /** Saves the open adventure and starts a fresh one. */
+  newAdventure: (setup: AdventureSetup) => void
+  /** Saves the open adventure and opens a saved one. */
+  openAdventure: (id: Id) => void
+  deleteAdventure: (id: Id) => void
+  /** Opens a session file, saving the open adventure first. Returns an error message when the file is not usable. */
   importData: (json: string) => string | null
 }
 
-export type AppState = SessionData & { undoStack: CombatState[]; rolls: RollEntry[] } & Actions
+export type AppState = SessionData & { saved: SavedAdventure[]; undoStack: CombatState[]; rolls: RollEntry[] } & Actions
 
 const emptySession: SessionData = {
+  title: '',
+  premise: '',
   combat: emptyCombat,
   party: [],
   encounters: [],
@@ -134,12 +160,62 @@ const emptySession: SessionData = {
   timers: [],
   scenes: [],
   activeSceneId: '',
+  buildings: [],
 }
 
 const SESSION_KEYS = Object.keys(emptySession) as (keyof SessionData)[]
 
 const pick = (s: SessionData): SessionData =>
   Object.fromEntries(SESSION_KEYS.map((k) => [k, s[k]])) as unknown as SessionData
+
+export const hasContent = (s: SessionData) =>
+  [s.title, s.premise, s.notes].some((text) => text.trim() !== '') ||
+  [s.scenes, s.party, s.encounters, s.npcs, s.loot, s.buildings, s.combat.combatants].some((list) => list.length > 0)
+
+/** The saved list with the open adventure added, unless it is blank. */
+const shelve = (s: AppState): SavedAdventure[] =>
+  hasContent(s) ? [{ id: newId(), savedAt: Date.now(), data: pick(s) }, ...s.saved] : s.saved
+
+/** Turns stored or imported data into a complete session, dropping anything of the wrong type. */
+function toSession(data: Partial<SessionData>): SessionData {
+  const next = { ...emptySession }
+  for (const k of SESSION_KEYS) {
+    const value = data[k]
+    if (value !== undefined && typeof value === typeof emptySession[k]) {
+      ;(next as Record<string, unknown>)[k] = value
+    }
+  }
+  if (!Array.isArray(next.combat?.combatants)) next.combat = emptyCombat
+  if (Array.isArray(next.party)) next.party = next.party.map(normalizePc)
+  if (Array.isArray(next.scenes)) next.scenes = next.scenes.map(normalizeScene)
+  next.buildings = Array.isArray(next.buildings) ? next.buildings.map(normalizeBuilding) : []
+  return next
+}
+
+const blankPc = (level = 1): PlayerCharacter => ({
+  id: newId(),
+  name: '',
+  player: '',
+  className: '',
+  level,
+  ac: 10,
+  hp: 10,
+  maxHp: 10,
+  tempHp: 0,
+  initBonus: 0,
+  abilities: { ...DEFAULT_ABILITIES },
+  saveProfs: [],
+  skillProfs: [],
+  expertSkills: [],
+  inspiration: false,
+  exhaustion: 0,
+  xp: 0,
+  weapons: [],
+  hitDiceUsed: 0,
+  slots: Array.from({ length: 9 }, () => ({ max: 0, used: 0 })),
+  spells: [],
+  notes: '',
+})
 
 const patchById = <T extends { id: Id }>(list: T[], id: Id, patch: Partial<T>): T[] =>
   list.map((x) => (x.id === id ? { ...x, ...patch } : x))
@@ -174,6 +250,17 @@ const pcToCombatant = (pc: PlayerCharacter) => ({
   initBonus: pc.initBonus,
 })
 
+/** Loads the autosave, giving anything saved by an older version the fields it lacks. */
+export function mergeSaved(persisted: unknown, current: AppState): AppState {
+  const p = (persisted ?? {}) as Partial<AppState>
+  return {
+    ...current,
+    ...p,
+    party: Array.isArray(p.party) ? p.party.map(normalizePc) : current.party,
+    buildings: Array.isArray(p.buildings) ? p.buildings.map(normalizeBuilding) : current.buildings,
+  }
+}
+
 export const useStore = create<AppState>()(
   persist(
     (set, get) => {
@@ -194,8 +281,18 @@ export const useStore = create<AppState>()(
 
       return {
         ...emptySession,
+        saved: [],
         undoStack: [],
         rolls: [],
+
+        addBuilding: (rect) => {
+          const item = normalizeBuilding(rect)
+          set((s) => ({ buildings: [...s.buildings, item] }))
+          return item.id
+        },
+        updateBuilding: (id, patch) =>
+          set((s) => ({ buildings: s.buildings.map((b) => (b.id === id ? fitRect({ ...b, ...patch }) : b)) })),
+        removeBuilding: (id) => set((s) => ({ buildings: s.buildings.filter((b) => b.id !== id) })),
 
         addCombatant: (input, count = 1) =>
           mutate((s) => ({
@@ -347,36 +444,7 @@ export const useStore = create<AppState>()(
           )
         },
 
-        addPc: () =>
-          set((s) => ({
-            party: [
-              ...s.party,
-              {
-                id: newId(),
-                name: '',
-                player: '',
-                className: '',
-                level: 1,
-                ac: 10,
-                hp: 10,
-                maxHp: 10,
-                tempHp: 0,
-                initBonus: 0,
-                abilities: { ...DEFAULT_ABILITIES },
-                saveProfs: [],
-                skillProfs: [],
-                expertSkills: [],
-                inspiration: false,
-                exhaustion: 0,
-                xp: 0,
-                weapons: [],
-                hitDiceUsed: 0,
-                slots: Array.from({ length: 9 }, () => ({ max: 0, used: 0 })),
-                spells: [],
-                notes: '',
-              },
-            ],
-          })),
+        addPc: () => set((s) => ({ party: [...s.party, blankPc()] })),
 
         updatePc: (id, patch) =>
           set((s) => {
@@ -429,6 +497,7 @@ export const useStore = create<AppState>()(
         removeLoot: (id) => set((s) => ({ loot: s.loot.filter((l) => l.id !== id) })),
 
         setNotes: (notes) => set({ notes }),
+        setPremise: (premise) => set({ premise }),
 
         addScene: () =>
           set((s) => {
@@ -473,24 +542,6 @@ export const useStore = create<AppState>()(
           }))
           return results
         },
-
-        importAdventure: (json) => {
-          const pack = parseAdventure(json)
-          if (typeof pack === 'string') return { error: pack }
-          const s = get()
-          const { summary, ...merged } = mergeAdventure(s, pack)
-          set({ ...merged, activeSceneId: s.activeSceneId || merged.scenes[0]?.id || '' })
-          const parts = [
-            `${summary.scenesAdded} scenes added`,
-            summary.scenesSkipped ? `${summary.scenesSkipped} already here` : '',
-            `${summary.encountersAdded} encounters, ${summary.npcsAdded} NPCs and ${summary.lootAdded} loot items added`,
-          ].filter(Boolean)
-          const text = `Adventure "${pack.name}" imported: ${parts.join('; ')}`
-          get().addLog(text, 'alert')
-          return { summary: text }
-        },
-
-        exportAdventure: (name) => JSON.stringify(toAdventurePack(name, get()), null, 2),
 
         addLog: (text, kind = 'note') => {
           if (text.trim()) set((s) => ({ log: withLog(s.log, logEntry(text.trim(), kind)) }))
@@ -551,7 +602,28 @@ export const useStore = create<AppState>()(
         },
         clearRolls: () => set({ rolls: [] }),
 
-        resetSession: () => set({ ...emptySession, undoStack: [], rolls: [] }),
+        newAdventure: ({ title, premise, players, level, firstScene }) =>
+          set((s) => {
+            const scene = normalizeScene({ title: firstScene.trim() || 'Opening scene' })
+            return {
+              ...emptySession,
+              title: title.trim() || 'Untitled adventure',
+              premise,
+              party: Array.from({ length: players }, () => blankPc(level)),
+              scenes: [scene],
+              activeSceneId: scene.id,
+              saved: shelve(s),
+              undoStack: [],
+              rolls: [],
+            }
+          }),
+        openAdventure: (id) =>
+          set((s) => {
+            const found = s.saved.find((x) => x.id === id)
+            if (!found) return s
+            return { ...toSession(found.data), saved: shelve(s).filter((x) => x.id !== id), undoStack: [], rolls: [] }
+          }),
+        deleteAdventure: (id) => set((s) => ({ saved: s.saved.filter((x) => x.id !== id) })),
 
         exportData: () => JSON.stringify({ app: 'dndmachine', version: 1, ...pick(get()) }, null, 2),
 
@@ -563,17 +635,7 @@ export const useStore = create<AppState>()(
             return 'That file is not valid JSON.'
           }
           if (!data || data.app !== 'dndmachine') return 'That file is not a DnD Machine session.'
-          const next = { ...emptySession }
-          for (const k of SESSION_KEYS) {
-            const value = data[k]
-            if (value !== undefined && typeof value === typeof emptySession[k]) {
-              ;(next as Record<string, unknown>)[k] = value
-            }
-          }
-          if (!Array.isArray(next.combat?.combatants)) next.combat = emptyCombat
-          if (Array.isArray(next.party)) next.party = next.party.map(normalizePc)
-          if (Array.isArray(next.scenes)) next.scenes = next.scenes.map(normalizeScene)
-          set({ ...next, undoStack: [], rolls: [] })
+          set((s) => ({ ...toSession(data), saved: shelve(s), undoStack: [], rolls: [] }))
           return null
         },
       }
@@ -581,12 +643,9 @@ export const useStore = create<AppState>()(
     {
       name: 'dndmachine-session',
       version: 1,
-      partialize: (s) => pick(s),
-      // Saved sessions from before ability scores and spells existed get the defaults.
-      merge: (persisted, current) => {
-        const p = (persisted ?? {}) as Partial<AppState>
-        return { ...current, ...p, party: Array.isArray(p.party) ? p.party.map(normalizePc) : current.party }
-      },
+      // shortcut: every saved adventure lives in localStorage (about 5 MB); move to files if maps outgrow it.
+      partialize: (s) => ({ ...pick(s), saved: s.saved }),
+      merge: (persisted, current) => mergeSaved(persisted, current),
     },
   ),
 )

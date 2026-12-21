@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { AppearancePanel } from './components/AppearancePanel'
 import { CombatTab, ConditionList } from './components/CombatTab'
 import { MainMenu } from './components/MainMenu'
+import { MapTab, type MapView } from './components/MapTab'
 import { EncountersTab } from './components/EncountersTab'
 import { PartyTab } from './components/PartyTab'
 import { SessionTab } from './components/SessionTab'
@@ -10,7 +11,7 @@ import { StoryTab } from './components/StoryTab'
 import { pickJsonFile, saveJsonFile } from './files'
 import { useStore } from './store'
 
-const TABS = ['Combat', 'Party', 'Encounters', 'Story', 'Session'] as const
+const TABS = ['Combat', 'Party', 'Encounters', 'Story', 'Map', 'Session'] as const
 type Tab = (typeof TABS)[number]
 
 const isTyping = (el: EventTarget | null) =>
@@ -19,6 +20,7 @@ const isTyping = (el: EventTarget | null) =>
 export default function App() {
   const [inMenu, setInMenu] = useState(true)
   const [tab, setTab] = useState<Tab>('Combat')
+  const [mapView, setMapView] = useState<MapView>({ editing: true, openId: '', floorId: '', selectedId: '' })
   const [appearanceOpen, setAppearanceOpen] = useState(false)
   const closeAppearance = useCallback(() => setAppearanceOpen(false), [])
 
@@ -46,7 +48,6 @@ export default function App() {
   const importSession = async () => {
     const text = await pickJsonFile()
     if (text === null) return
-    if (!confirm('Importing replaces everything in the current session. Continue?')) return
     const error = useStore.getState().importData(text)
     if (error) alert(error)
   }
@@ -54,8 +55,8 @@ export default function App() {
   if (inMenu) {
     return (
       <MainMenu
-        onStart={() => {
-          setTab('Combat')
+        onStart={(isNew) => {
+          setTab(isNew ? 'Story' : 'Combat')
           setInMenu(false)
         }}
       />
@@ -96,6 +97,7 @@ export default function App() {
         {tab === 'Party' && <PartyTab />}
         {tab === 'Encounters' && <EncountersTab onSent={() => setTab('Combat')} />}
         {tab === 'Story' && <StoryTab onFight={() => setTab('Combat')} />}
+        {tab === 'Map' && <MapTab view={mapView} setView={setMapView} onFight={() => setTab('Combat')} />}
         {tab === 'Session' && <SessionTab />}
       </main>
       {appearanceOpen ? <AppearancePanel onClose={closeAppearance} /> : <Sidebar />}

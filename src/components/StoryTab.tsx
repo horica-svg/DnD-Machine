@@ -3,63 +3,42 @@ import { ABILITIES, SKILLS, fmtMod } from '../domain/characters'
 import { newId } from '../domain/combat'
 import { describeCheck, type CheckResult } from '../domain/story'
 import type { AbilityKey, Id, Scene, SceneCheck, SceneRoll, SkillKey } from '../domain/types'
-import { pickJsonFile, saveJsonFile } from '../files'
 import { useStore } from '../store'
 import { NumField } from './fields'
 
 export function StoryTab({ onFight }: { onFight: () => void }) {
   const scenes = useStore((s) => s.scenes)
+  const title = useStore((s) => s.title)
+  const premise = useStore((s) => s.premise)
   const activeId = useStore((s) => s.activeSceneId)
   const act = useStore.getState()
-  const [status, setStatus] = useState('')
   const active = scenes.find((s) => s.id === activeId) ?? scenes[0]
   const doneCount = scenes.filter((s) => s.done).length
-
-  const importAdventure = async () => {
-    const text = await pickJsonFile()
-    if (text === null) return
-    const result = act.importAdventure(text)
-    if ('error' in result) alert(result.error)
-    else setStatus(result.summary)
-  }
-
-  const exportAdventure = () => {
-    const name = prompt('Name of this adventure', 'My adventure')?.trim()
-    if (!name) return
-    const file = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'adventure'}.adventure.json`
-    saveJsonFile(file, 'DnD Machine adventure', act.exportAdventure(name)).catch((e) =>
-      alert(`Could not save the file: ${(e as Error).message}`),
-    )
-  }
 
   return (
     <div className="page">
       <div className="toolbar">
-        <h2>Story</h2>
+        <h2>{title || 'Story'}</h2>
         {scenes.length > 0 && (
           <span className="muted">
             {doneCount} of {scenes.length} scenes done
           </span>
         )}
         <span className="spacer" />
-        <button className="btn" onClick={importAdventure} title="Add an adventure file to this session. Nothing is replaced.">
-          Import adventure
-        </button>
-        <button className="btn" disabled={scenes.length === 0} onClick={exportAdventure} title="Save the scenes with their fights, NPCs and loot">
-          Export adventure
-        </button>
         <button className="btn primary" onClick={act.addScene}>
           Add scene
         </button>
       </div>
-      {status && (
-        <p className="muted" role="status">
-          {status}
-        </p>
-      )}
+      <textarea
+        className="auto-notes"
+        placeholder="Premise: what is this story about, and what pulls the party in?"
+        aria-label="Premise"
+        value={premise}
+        onChange={(e) => act.setPremise(e.target.value)}
+      />
       {!active ? (
         <p className="empty">
-          No scenes yet. Import an adventure file, or add scenes to lay out your own story step by step.
+          No scenes yet. Add scenes to lay out your story step by step.
         </p>
       ) : (
         <div className="story-layout">
@@ -91,7 +70,7 @@ export function StoryTab({ onFight }: { onFight: () => void }) {
   )
 }
 
-function SceneCard({ scene, onFight }: { scene: Scene; onFight: () => void }) {
+export function SceneCard({ scene, onFight }: { scene: Scene; onFight: () => void }) {
   const [editing, setEditing] = useState(false)
   return (
     <section className="card scene">

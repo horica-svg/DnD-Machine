@@ -1330,9 +1330,286 @@ table.grid td input:not(.num) {
   padding: 1.2rem 1.5rem;
   margin-top: 1.5rem;
 }
-.menu-card .steps li {
+.menu-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.29rem;
   margin-bottom: 0.7rem;
+}
+.menu-row {
+  display: flex;
+  gap: 0.86rem;
+  align-items: center;
+  margin-bottom: 0.7rem;
+}
+.saved-list {
+  list-style: none;
+  padding: 0;
 }
 .menu-back {
   margin-top: 1rem;
+}
+
+/* Map workspace. The map keeps its own colours in every theme: solid ground, pale floors, dark walls. */
+.main:has(.studio) {
+  padding: 0;
+  overflow: hidden;
+}
+/* Editing gets the whole window; dice and timers come back in Play mode. */
+.app:has(.studio.editing):has(> .sidebar) .main {
+  grid-column: 1 / -1;
+}
+.app:has(.studio.editing) > .sidebar {
+  display: none;
+}
+/* Without room for the map, a scene and the dice, the scene goes first. */
+@media (max-width: 1500px) {
+  .app:has(.studio.with-scene):has(> .sidebar) .main {
+    grid-column: 1 / -1;
+  }
+  .app:has(.studio.with-scene) > .sidebar {
+    display: none;
+  }
+}
+.studio {
+  height: 100%;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr) auto;
+}
+.studio-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.71rem;
+  padding: 0.57rem var(--pad);
+  border-bottom: 1px solid var(--line);
+}
+.studio-rail,
+.studio-panel {
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.71rem;
+  padding: 0.86rem;
+  overflow-y: auto;
+  background: var(--surface);
+}
+.studio-rail {
+  grid-column: 1;
+  width: 10.5rem;
+  border-right: 1px solid var(--line);
+}
+.studio-panel {
+  grid-column: 3;
+  width: 15rem;
+  border-left: 1px solid var(--line);
+}
+.studio-panel > p {
+  margin: 0;
+}
+.studio-panel > .btn {
+  white-space: normal;
+  flex-shrink: 0;
+}
+.studio-panel .stacked {
+  display: flex;
+  flex-direction: column;
+  gap: 0.29rem;
+}
+/* A scene needs more width than the edit controls. */
+.studio.with-scene .studio-panel {
+  width: 25rem;
+  padding: 0;
+}
+.studio-panel .scene {
+  border: 0;
+  border-radius: 0;
+}
+.studio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.36rem;
+}
+.studio-group + .studio-group {
+  margin-top: 0.71rem;
+}
+.studio-rail .btn {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+.studio > .empty,
+.map-stage {
+  grid-area: 2 / 2;
+  min-width: 0;
+}
+.map-stage {
+  position: relative;
+  --ink: #2a2420;
+  --floor: #f5efe2;
+  --pick: #1561d1;
+  --stop: #c62828;
+}
+.map-stage.town {
+  --ground: #a7b68c;
+  --beyond: #8f9f76;
+}
+.map-stage.interior {
+  --ground: #66707d;
+  --beyond: #56606c;
+}
+.map {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--beyond);
+  user-select: none;
+}
+.map.editing {
+  touch-action: none;
+}
+.town .map.editing,
+.map.drawing {
+  cursor: crosshair;
+}
+.map-ground {
+  fill: var(--ground);
+}
+.map pattern path {
+  fill: none;
+  stroke: #000;
+  stroke-opacity: 0.1;
+  stroke-width: 0.06;
+}
+.map-overlay {
+  pointer-events: none;
+}
+.map:not(.editing) .map-item {
+  cursor: pointer;
+}
+.map.editing:not(.drawing) .map-item {
+  cursor: move;
+}
+/* The border shows focus; a CSS outline would be scaled up by the grid units. */
+.map-item:focus,
+.map-item:focus-visible {
+  outline: none;
+}
+.map-item .shape {
+  fill: var(--floor);
+  stroke: var(--ink);
+  stroke-width: 0.14;
+}
+.map-item.room .shape {
+  stroke-width: 0.3;
+}
+.map-item.house .shape {
+  stroke-width: 0.2;
+}
+.map-item.door .shape {
+  fill: #c9793a;
+  stroke-width: 0.1;
+}
+.map-item .hit {
+  fill: transparent;
+}
+.map-item.stairs .shape {
+  fill: url(#map-steps);
+}
+.map-item.feature .shape {
+  fill: #b7c9d3;
+  rx: 0.3px;
+}
+.map .step-floor {
+  fill: #ddd3bf;
+}
+.map pattern .step {
+  stroke: var(--ink);
+  stroke-opacity: 0.75;
+  stroke-width: 0.1;
+}
+.map-item.hidden-item .shape {
+  stroke-dasharray: 0.5 0.3;
+  opacity: 0.6;
+}
+.map-item.selected .shape,
+.map-item:focus-visible .shape {
+  stroke: var(--pick);
+  stroke-width: 0.3;
+}
+.map-item.door.selected .shape,
+.map-item.door:focus-visible .shape {
+  stroke-width: 0.18;
+}
+.map-item.hint .shape {
+  fill: #bcd3f7;
+  stroke: var(--pick);
+}
+.map-item .handle {
+  fill: var(--pick);
+  cursor: nwse-resize;
+}
+.map-preview {
+  fill: var(--floor);
+  fill-opacity: 0.6;
+  stroke: var(--pick);
+  stroke-width: 0.2;
+  pointer-events: none;
+}
+.map-preview.blocked,
+.map-item.blocked .shape {
+  fill: #f0b4ae;
+  stroke: var(--stop);
+}
+.map-names text {
+  font-family: var(--font-heading);
+  font-size: 0.95px;
+  fill: var(--ink);
+  /* A pale edge keeps names readable where they run past their item. */
+  stroke: var(--floor);
+  stroke-width: 0.25px;
+  paint-order: stroke;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.map-names .room {
+  font-weight: 600;
+}
+.map-names :is(.door, .stairs, .feature) {
+  font-size: 0.75px;
+}
+.scene-mark {
+  pointer-events: none;
+}
+.scene-mark circle {
+  fill: #d9a441;
+  stroke: var(--ink);
+  stroke-width: 0.1;
+}
+.scene-mark.done circle {
+  fill: #cfd8cf;
+}
+.scene-mark .mark {
+  font-family: var(--font-body);
+  font-size: 0.8px;
+  font-weight: 700;
+  stroke: none;
+}
+.map-notice {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  translate: -50% 0;
+  margin: 0;
+  width: max-content;
+  max-width: 90%;
+  padding: 0.5rem 0.86rem;
+  border-radius: var(--radius);
+  background: #7d1a1a;
+  color: #fff;
+  pointer-events: none;
+}
+.map-notice:not(.show) {
+  visibility: hidden;
 }

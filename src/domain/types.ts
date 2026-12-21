@@ -180,15 +180,44 @@ export interface Scene {
   done: boolean
 }
 
-/** An adventure file: scenes plus the encounters, NPCs and loot they refer to. */
-export interface AdventurePack {
-  app: 'dndmachine-adventure'
-  version: 1
+/** In whole cells. */
+export interface Rect {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+/** A rectangle on a map grid. */
+export interface MapItem extends Rect {
+  id: Id
   name: string
-  scenes: Scene[]
-  encounters: Encounter[]
-  npcs: Npc[]
-  loot: LootItem[]
+  /** Left out of the player view. */
+  hidden: boolean
+  /** The scene that happens here, '' for none. Set on buildings and rooms. */
+  sceneId: Id
+}
+
+export type PieceKind = 'room' | 'door' | 'stairs' | 'feature'
+
+/** Something placed on a floor inside a building. */
+export interface MapPiece extends MapItem {
+  kind: PieceKind
+  /** Stairs: the matching stairs on the floor they lead to. */
+  twin?: Id
+  /** Merged rooms and features: the rectangles that make up the shape, measured from x and y. */
+  parts?: Rect[]
+}
+
+export interface Floor {
+  id: Id
+  name: string
+  pieces: MapPiece[]
+}
+
+export interface Building extends MapItem {
+  /** Lowest first. */
+  floors: Floor[]
 }
 
 export interface LogEntry {
