@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { isDefeated, sortCombatants } from '../domain/combat'
 import { CONDITIONS, type Combatant, type CombatantKind } from '../domain/types'
+import { findMonsterPreset, monsterInitBonus, monsterStats } from '../domain/monsters'
 import { useStore } from '../store'
+import { MonsterPresetList } from './EncountersTab'
 import { NumField, Pips, TextField } from './fields'
 
 const KIND_LABEL: Record<CombatantKind, string> = { pc: 'PC', monster: 'Monster', npc: 'NPC' }
@@ -153,6 +155,7 @@ function AddForm() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!name.trim()) return
+    const preset = kind === 'pc' ? undefined : findMonsterPreset(name)
     useStore.getState().addCombatant(
       {
         name: name.trim(),
@@ -160,6 +163,7 @@ function AddForm() {
         initiative: Number(init) || 0,
         maxHp: Math.max(1, Number(hp) || 1),
         ac: Number(ac) || 10,
+        ...(preset && { initBonus: monsterInitBonus(preset), stats: monsterStats(preset) }),
       },
       Math.min(20, Math.max(1, Number(count) || 1)),
     )
@@ -175,9 +179,18 @@ function AddForm() {
         className="grow"
         placeholder="Name (e.g. Goblin)"
         aria-label="Name"
+        list="monster-presets"
         value={name}
-        onChange={(e) => setName(e.target.value)}
+        onChange={(e) => {
+          const preset = findMonsterPreset(e.target.value)
+          setName(preset?.name ?? e.target.value)
+          if (preset) {
+            setHp(String(preset.hp))
+            setAc(String(preset.ac))
+          }
+        }}
       />
+      <MonsterPresetList />
       <select aria-label="Type" value={kind} onChange={(e) => setKind(e.target.value as CombatantKind)}>
         <option value="monster">Monster</option>
         <option value="npc">NPC</option>
@@ -332,6 +345,12 @@ function Row({ c, current }: { c: Combatant; current: boolean }) {
         )}
         <TextField className="note grow" label="Notes" placeholder="Notes…" value={c.notes} onCommit={(v) => act.updateCombatant(c.id, { notes: v })} />
       </div>
+      {c.stats && (
+        <details className="stat-block">
+          <summary>Stats</summary>
+          <p>{c.stats}</p>
+        </details>
+      )}
     </li>
   )
 }

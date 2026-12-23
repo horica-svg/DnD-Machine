@@ -29,6 +29,8 @@ export interface Combatant {
   concentrating: boolean
   deathSaves: DeathSaves
   notes: string
+  /** Monster scores, attacks and abilities, copied from its encounter. */
+  stats?: string
   /** Set when this combatant mirrors a party member. */
   pcId?: Id
 }
@@ -124,6 +126,8 @@ export interface EncounterMonster {
   maxHp: number
   ac: number
   initBonus: number
+  /** Scores, attacks and abilities; filled in from a monster preset or typed. */
+  stats?: string
 }
 
 export interface Encounter {

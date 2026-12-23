@@ -1,4 +1,6 @@
+import { Fragment } from 'react'
 import { newId } from '../domain/combat'
+import { findMonsterPreset, MONSTER_PRESETS, monsterInitBonus, monsterStats } from '../domain/monsters'
 import type { Encounter, EncounterMonster } from '../domain/types'
 import { useStore } from '../store'
 import { NumField } from './fields'
@@ -27,7 +29,22 @@ export function EncountersTab({ onSent }: { onSent: () => void }) {
           ))}
         </div>
       )}
+      <MonsterPresetList />
+      <p className="muted" style={{ fontSize: '0.85em' }}>
+        Monster presets: SRD 5.1 by Wizards of the Coast, CC-BY-4.0.
+      </p>
     </div>
+  )
+}
+
+/** Suggestions for any input with list="monster-presets". */
+export function MonsterPresetList() {
+  return (
+    <datalist id="monster-presets">
+      {MONSTER_PRESETS.map((p) => (
+        <option key={p.name} value={p.name}>{`CR ${p.cr}`}</option>
+      ))}
+    </datalist>
   )
 }
 
@@ -76,9 +93,20 @@ function EncounterCard({ enc, onSent }: { enc: Encounter; onSent: () => void }) 
           </thead>
           <tbody>
             {enc.monsters.map((m) => (
-              <tr key={m.id}>
+              <Fragment key={m.id}>
+              <tr>
                 <td className="grow">
-                  <input placeholder="Name" aria-label="Monster name" value={m.name} onChange={(e) => setMonster(m.id, { name: e.target.value })} />
+                  <input
+                    placeholder="Name or preset"
+                    aria-label="Monster name"
+                    list="monster-presets"
+                    value={m.name}
+                    onChange={(e) => {
+                      const p = findMonsterPreset(e.target.value)
+                      // Picking a preset fills in its numbers and stat block; any of them can still be edited.
+                      setMonster(m.id, p ? { name: p.name, maxHp: p.hp, ac: p.ac, initBonus: monsterInitBonus(p), stats: monsterStats(p) } : { name: e.target.value })
+                    }}
+                  />
                 </td>
                 <td>
                   <NumField label="Count" min={1} max={20} value={m.count} onCommit={(v) => setMonster(m.id, { count: v })} />
@@ -98,6 +126,18 @@ function EncounterCard({ enc, onSent }: { enc: Encounter; onSent: () => void }) 
                   </button>
                 </td>
               </tr>
+              <tr className="stats-row">
+                <td colSpan={6}>
+                  <textarea
+                    className="auto-notes compact"
+                    placeholder="Stats: scores, attacks, abilities…"
+                    aria-label={`Stats for ${m.name || 'monster'}`}
+                    value={m.stats ?? ''}
+                    onChange={(e) => setMonster(m.id, { stats: e.target.value })}
+                  />
+                </td>
+              </tr>
+              </Fragment>
             ))}
           </tbody>
         </table>

@@ -434,6 +434,7 @@ export const useStore = create<AppState>()(
                 ac: m.ac,
                 initBonus: m.initBonus,
                 initiative,
+                stats: m.stats,
               }),
             )
           })

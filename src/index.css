@@ -519,6 +519,19 @@ input.name:hover {
   gap: 0.43rem;
   margin: 0.43rem 0 0 4.15rem;
 }
+.stat-block {
+  margin: 0.43rem 0 0 4.15rem;
+  font-size: 0.93rem;
+}
+.stat-block summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.stat-block p {
+  margin: 0.29rem 0 0;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
 .chip {
   display: inline-flex;
   align-items: center;
@@ -740,6 +753,13 @@ table.grid td.grow {
 }
 table.grid td input:not(.num) {
   width: 100%;
+}
+table.grid tr.stats-row td {
+  padding-bottom: 0.57rem;
+}
+table.grid .stats-row textarea {
+  width: 100%;
+  font-size: 0.93rem;
 }
 
 .session {
