@@ -55,3 +55,14 @@ describe('autosave from before interiors', () => {
     expect(loaded.buildings[0].floors).toHaveLength(1)
   })
 })
+
+describe('grid movement', () => {
+  it('places a token anywhere once, then moves it at most its speed even out of combat', () => {
+    state().addCombatant({ name: 'Runner', kind: 'npc', initiative: 0, hp: 5, maxHp: 5, ac: 10 })
+    const id = state().combat.combatants.at(-1)!.id
+    expect(state().moveCombatant(id, { x: 0, y: 0 }).error).toBeUndefined()
+    expect(state().moveCombatant(id, { x: 20, y: 0 }).error).toMatch(/moves 30 ft at a time/)
+    expect(state().moveCombatant(id, { x: 6, y: 0 }).error).toBeUndefined()
+    expect(state().combat.combatants.find((c) => c.id === id)!.pos).toEqual({ x: 6, y: 0 })
+  })
+})

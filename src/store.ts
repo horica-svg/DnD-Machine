@@ -12,10 +12,13 @@ import {
   newId,
   nextTurn,
   removeCombatant,
+  rollRecharges,
   startCombat,
 } from './domain/combat'
 import { roll, rollDie } from './domain/dice'
 import { fitRect, normalizeBuilding } from './domain/map'
+import { moveCost, movementLeft, opportunityAttackers, placeAll, speedOf } from './domain/grid'
+import { parseStats } from './domain/attacks'
 import { DEFAULT_ABILITIES, fmtMod, normalizePc } from './domain/characters'
 import {
   describeCheck,
@@ -90,6 +93,16 @@ interface Actions {
   addCombatant: (input: Partial<Combatant> & { name: string }, count?: number) => void
   updateCombatant: (id: Id, patch: Partial<Combatant>) => void
   removeCombatant: (id: Id) => void
+  /**
+   * Moves a creature on the battle grid. During combat the feet are counted against its speed;
+   * returns an error when it lacks the movement, otherwise who may make opportunity attacks.
+   */
+  moveCombatant: (id: Id, to: { x: number; y: number }) => { error?: string; attackers: Combatant[] }
+  placeAll: () => void
+  /** Paints grid squares as walls or difficult terrain; null clears them. */
+  paintTerrain: (squares: { x: number; y: number }[], kind: 'wall' | 'difficult' | null) => void
+  /** Adds XP to every character in the party. */
+  awardXp: (each: number) => void
   damage: (id: Id, amount: number) => void
   heal: (id: Id, amount: number) => void
   giveTempHp: (id: Id, amount: number) => void
@@ -309,6 +322,57 @@ export const useStore = create<AppState>()(
 
         removeCombatant: (id) => mutate((s) => removeCombatant(s, id)),
 
+        moveCombatant: (id, to) => {
+          const { combat } = get()
+          const c = combat.combatants.find((x) => x.id === id)
+          if (!c) return { attackers: [] }
+          if (combat.combatants.some((x) => x.id !== id && x.pos?.x === to.x && x.pos?.y === to.y && x.hp > 0))
+            return { error: 'That square is taken', attackers: [] }
+          const place = () => mutate((s) => mapCombatant(s, id, (x) => ({ ...x, pos: to })))
+          // A token's first placement goes anywhere; after that it moves at its speed.
+          if (!c.pos) {
+            place()
+            return { attackers: [] }
+          }
+          const { feet, blocked } = moveCost(c.pos, to, combat.terrain)
+          if (feet === 0) return { attackers: [] }
+          if (blocked) return { error: 'A wall is in the way: move around it in steps', attackers: [] }
+          if (!combat.active) {
+            // Out of combat nothing is tallied, but one move is still at most the creature's speed.
+            if (feet > speedOf(c)) return { error: `${c.name} needs ${feet} ft but moves ${speedOf(c)} ft at a time`, attackers: [] }
+            place()
+            return { attackers: [] }
+          }
+          if (feet > movementLeft(c))
+            return { error: `${c.name} needs ${feet} ft but has ${movementLeft(c)} ft left${c.dashed ? '' : ' (Dash doubles it)'}`, attackers: [] }
+          const attackers = opportunityAttackers(c, c.pos, to, combat.combatants)
+          const moved = (c.moved ?? 0) + feet
+          mutate(
+            (s) => mapCombatant(s, id, (x) => ({ ...x, pos: to, moved })),
+            logEntry(`${c.name} moves ${feet} ft (${moved} of ${speedOf(c) * (c.dashed ? 2 : 1)} ft)`),
+            ...attackers.map((a) => logEntry(`${a.name} may make an opportunity attack on ${c.name}`, 'alert')),
+          )
+          return { attackers }
+        },
+
+        placeAll: () => mutate((s) => ({ ...s, combatants: placeAll(s.combatants) })),
+
+        paintTerrain: (squares, kind) =>
+          mutate((s) => {
+            const terrain = { ...s.terrain }
+            for (const p of squares) {
+              if (kind) terrain[`${p.x},${p.y}`] = kind
+              else delete terrain[`${p.x},${p.y}`]
+            }
+            return { ...s, terrain }
+          }),
+
+        awardXp: (each) => {
+          if (!(each > 0)) return
+          for (const pc of get().party) get().updatePc(pc.id, { xp: pc.xp + each })
+          get().addLog(`The party earns ${each} XP each`, 'alert')
+        },
+
         damage: (id, amount) => {
           const before = find(id)
           if (!before || !(amount > 0)) return
@@ -381,8 +445,20 @@ export const useStore = create<AppState>()(
               entries.push(logEntry(`${prev!.name} is no longer ${k.name}`, 'alert'))
             }
           }
-          if (after.round !== before.round) entries.push(logEntry(`Round ${after.round}`, 'alert'))
-          mutate(() => after, ...entries)
+          if (after.round !== before.round) {
+            entries.push(logEntry(`Round ${after.round}`, 'alert'))
+            for (const c of after.combatants)
+              if (c.hp > 0 && parseStats(c.stats).lair) entries.push(logEntry(`${c.name}: lair action on initiative 20`, 'alert'))
+          }
+          // Recharge abilities roll a d6 at the start of the creature's turn.
+          let final = after
+          const next = after.combatants.find((c) => c.id === after.turnId)
+          if (next) {
+            const r = rollRecharges(next)
+            for (const x of r.rolls) entries.push(logEntry(`${next.name}: ${x.name} recharge roll ${x.roll}${x.back ? ', ready again' : ', still spent'}`, x.back ? 'alert' : 'info'))
+            if (r.rolls.length) final = mapCombatant(after, next.id, () => r.c)
+          }
+          mutate(() => final, ...entries)
         },
 
         undo: () =>

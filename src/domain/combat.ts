@@ -54,10 +54,25 @@ function findNext(
   return fallback ?? { id: null, wrapped: false }
 }
 
+/** Start of a creature's turn: movement, actions, its reaction and legendary actions come back. */
+export const startTurn = (c: Combatant): Combatant => ({ ...c, moved: 0, dashed: false, disengaged: false, used: {}, legendaryUsed: 0 })
+
+/** Rolls a d6 for each spent recharge ability; a high enough roll makes it usable again. */
+export function rollRecharges(c: Combatant, rng: () => number = Math.random): { c: Combatant; rolls: { name: string; roll: number; back: boolean }[] } {
+  const spent = Object.entries(c.spent ?? {})
+  if (spent.length === 0) return { c, rolls: [] }
+  const rolls = spent.map(([name, need]) => {
+    const roll = Math.floor(rng() * 6) + 1
+    return { name, roll, back: roll >= need }
+  })
+  return { c: { ...c, spent: Object.fromEntries(spent.filter((_, i) => !rolls[i].back)) }, rolls }
+}
+
 export function startCombat(s: CombatState): CombatState {
   if (s.combatants.length === 0) return s
   const order = sortCombatants(s.combatants)
-  return { ...s, active: true, round: 1, turnId: findNext(order, -1).id }
+  const combatants = s.combatants.map(startTurn)
+  return { ...s, combatants, active: true, round: 1, turnId: findNext(order, -1).id }
 }
 
 export function endCombat(s: CombatState): CombatState {
@@ -81,7 +96,12 @@ export function nextTurn(s: CombatState): CombatState {
   const order = sortCombatants(combatants)
   const idx = order.findIndex((c) => c.id === s.turnId)
   const next = findNext(order, idx)
-  return { ...s, combatants, turnId: next.id, round: s.round + (next.wrapped ? 1 : 0) }
+  return {
+    ...s,
+    combatants: combatants.map((c) => (c.id === next.id ? startTurn(c) : c)),
+    turnId: next.id,
+    round: s.round + (next.wrapped ? 1 : 0),
+  }
 }
 
 export function removeCombatant(s: CombatState, id: Id): CombatState {

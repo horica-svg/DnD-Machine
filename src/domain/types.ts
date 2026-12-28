@@ -33,13 +33,36 @@ export interface Combatant {
   stats?: string
   /** Set when this combatant mirrors a party member. */
   pcId?: Id
+  /** Square on the battle grid; unset until placed. */
+  pos?: { x: number; y: number }
+  /** Walking speed in feet (default 30). */
+  speed?: number
+  /** Feet moved this turn, and this turn's Dash and Disengage. Reset when the creature's turn starts. */
+  moved?: number
+  dashed?: boolean
+  disengaged?: boolean
+  /** Action, bonus action and reaction used; reset when the creature's turn starts. */
+  used?: { action?: boolean; bonus?: boolean; reaction?: boolean }
+  /** Recharge abilities used, with the d6 roll they need to come back (5 for "recharge 5–6"). */
+  spent?: Record<string, number>
+  /** Legendary actions spent this round (reset at the start of its turn) and legendary resistances used. */
+  legendaryUsed?: number
+  legendaryResistUsed?: number
+  /** Extra resistances, immunities and vulnerabilities typed by the DM, e.g. "resist fire; immune poison". */
+  defenses?: string
+  /** Hidden from the player screen (an ambush, an invisible foe). */
+  hidden?: boolean
 }
+
+/** Painted grid squares, keyed "x,y". */
+export type Terrain = Record<string, 'wall' | 'difficult'>
 
 export interface CombatState {
   combatants: Combatant[]
   turnId: Id | null
   round: number
   active: boolean
+  terrain?: Terrain
 }
 
 export interface SpellSlot {

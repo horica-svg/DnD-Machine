@@ -7,12 +7,16 @@ import '@fontsource/im-fell-english/400-italic.css'
 import '@fontsource/medievalsharp/400.css'
 import './index.css'
 import App from './App.tsx'
+import { PlayerScreen } from './components/PlayerScreen'
+import { makeSaveReadOnly } from './components/playerWindow'
 import { startTheming } from './theme'
 
 startTheming()
+const playerView = new URLSearchParams(location.search).get('view') === 'player'
+if (playerView) makeSaveReadOnly()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {playerView ? <PlayerScreen /> : <App />}
   </StrictMode>,
 )

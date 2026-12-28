@@ -1,7 +1,9 @@
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import { newId } from '../domain/combat'
-import { findMonsterPreset, MONSTER_PRESETS, monsterInitBonus, monsterStats } from '../domain/monsters'
+import { CLASS_PRESETS } from '../domain/classes'
+import { findMonsterPreset, MONSTER_PRESETS, monsterInitBonus, monsterStats, withClassLevels } from '../domain/monsters'
 import type { Encounter, EncounterMonster } from '../domain/types'
+import { rateEncounter, statsXp } from '../domain/xp'
 import { useStore } from '../store'
 import { NumField } from './fields'
 
@@ -54,6 +56,11 @@ function EncounterCard({ enc, onSent }: { enc: Encounter; onSent: () => void }) 
   const setMonster = (id: string, patch: Partial<EncounterMonster>) =>
     setMonsters(enc.monsters.map((m) => (m.id === id ? { ...m, ...patch } : m)))
   const total = enc.monsters.reduce((n, m) => n + m.count, 0)
+  const levels = useStore((s) => s.party.map((p) => p.level).join(','))
+  const rating = rateEncounter(
+    enc.monsters.flatMap((m) => Array<number>(Math.max(1, m.count)).fill(statsXp(m.stats))).filter((x) => x > 0),
+    levels ? levels.split(',').map(Number) : [],
+  )
 
   return (
     <section className="card encounter">
@@ -128,6 +135,7 @@ function EncounterCard({ enc, onSent }: { enc: Encounter; onSent: () => void }) 
               </tr>
               <tr className="stats-row">
                 <td colSpan={6}>
+                  <ClassLevels m={m} onApply={(patch) => setMonster(m.id, patch)} />
                   <textarea
                     className="auto-notes compact"
                     placeholder="Stats: scores, attacks, abilities…"
@@ -142,6 +150,12 @@ function EncounterCard({ enc, onSent }: { enc: Encounter; onSent: () => void }) 
           </tbody>
         </table>
       )}
+      {rating && (
+        <p className={`rating ${rating.difficulty}`} title={`Party thresholds: easy ${rating.thresholds[0]}, medium ${rating.thresholds[1]}, hard ${rating.thresholds[2]}, deadly ${rating.thresholds[3]} XP`}>
+          <strong>{rating.difficulty[0].toUpperCase() + rating.difficulty.slice(1)}</strong> for this party · {rating.xp} XP to share
+          {rating.multiplier !== 1 && ` · counts as ${rating.adjusted} XP (×${rating.multiplier} for the group size)`}
+        </p>
+      )}
       <button
         className="btn"
         onClick={() => setMonsters([...enc.monsters, { id: newId(), name: '', count: 1, maxHp: 10, ac: 12, initBonus: 0 }])}
@@ -150,5 +164,35 @@ function EncounterCard({ enc, onSent }: { enc: Encounter; onSent: () => void }) 
       </button>
       <textarea className="auto-notes" placeholder="Notes: tactics, terrain, treasure…" aria-label="Encounter notes" value={enc.notes} onChange={(e) => act.updateEncounter(enc.id, { notes: e.target.value })} />
     </section>
+  )
+}
+
+/** Gives a preset monster class levels (a goblin ranger): more hit points and, for casters, spells. */
+function ClassLevels({ m, onApply }: { m: EncounterMonster; onApply: (patch: Partial<EncounterMonster>) => void }) {
+  const [cls, setCls] = useState('')
+  const [level, setLevel] = useState(1)
+  const preset = findMonsterPreset(m.name)
+  if (!preset) return null
+  return (
+    <div className="class-levels">
+      <span className="muted">Class levels</span>
+      <select aria-label="Class for this monster" value={cls} onChange={(e) => setCls(e.target.value)}>
+        <option value="">None</option>
+        {CLASS_PRESETS.map((c) => (
+          <option key={c.name}>{c.name}</option>
+        ))}
+      </select>
+      <NumField label="Class level" min={1} max={20} value={level} onCommit={setLevel} />
+      <button
+        className="btn"
+        onClick={() => {
+          const r = cls ? withClassLevels(preset, cls, level) : null
+          onApply(r ?? { maxHp: preset.hp, stats: monsterStats(preset) })
+        }}
+        title="Recalculates hit points and stats from the preset"
+      >
+        Apply
+      </button>
+    </div>
   )
 }

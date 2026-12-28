@@ -3,7 +3,13 @@ import { isDefeated, sortCombatants } from '../domain/combat'
 import { CONDITIONS, type Combatant, type CombatantKind } from '../domain/types'
 import { findMonsterPreset, monsterInitBonus, monsterStats } from '../domain/monsters'
 import { useStore } from '../store'
+import type { Pos } from '../domain/grid'
+import { statsXp, xpShare } from '../domain/xp'
+import { CombatActions, type AimRequest } from './CombatActions'
+import { openPlayerScreen } from './playerWindow'
+import { CombatGrid } from './CombatGrid'
 import { MonsterPresetList } from './EncountersTab'
+import { ShortRest } from './PartyTab'
 import { NumField, Pips, TextField } from './fields'
 
 const KIND_LABEL: Record<CombatantKind, string> = { pc: 'PC', monster: 'Monster', npc: 'NPC' }
@@ -14,8 +20,27 @@ export function CombatTab() {
   const partySize = useStore((s) => s.party.length)
   const canUndo = useStore((s) => s.undoStack.length > 0)
   const act = useStore.getState()
+  const [pick, setPick] = useState<{ id: string; turn: string | null } | null>(null)
+  const [resting, setResting] = useState(false)
+  // A new turn selects the creature whose turn it is, so its actions are on screen.
+  const selectedId = pick && (pick.turn === combat.turnId || !combat.turnId) ? pick.id : combat.turnId
+  const setSelectedId = (id: string) => setPick({ id, turn: combat.turnId })
   const order = sortCombatants(combat.combatants)
-  const current = order.find((c) => c.id === combat.turnId)
+  const selected = order.find((c) => c.id === selectedId) ?? current(order, combat.turnId)
+  // Targets picked for one creature at a time; picking for another creature drops them.
+  const [targets, setTargets] = useState<{ owner: string; ids: string[]; area: Pos[] | null }>({ owner: '', ids: [], area: null })
+  const [aim, setAim] = useState<AimRequest | null>(null)
+  const mine = targets.owner === selected?.id ? targets : { owner: selected?.id ?? '', ids: [], area: null }
+  const party = useStore((s) => s.party)
+  const endCombat = () => {
+    // XP for the monsters and NPCs that were defeated, split across the party.
+    const defeated = combat.combatants.filter((c) => c.kind !== 'pc' && c.hp <= 0)
+    const xp = defeated.reduce((sum, c) => sum + statsXp(c.stats), 0)
+    act.endCombat()
+    const each = xpShare(xp, party.length)
+    if (each > 0 && confirm(`${defeated.length} defeated for ${xp} XP. Give ${each} XP to each of the ${party.length} characters?`)) act.awardXp(each)
+  }
+  const currentC = order.find((c) => c.id === combat.turnId)
   // Turn order is still one initiative list; the groups only separate players from everyone else.
   const players = order.filter((c) => c.kind === 'pc')
   const creatures = order.filter((c) => c.kind !== 'pc')
@@ -31,7 +56,7 @@ export function CombatTab() {
           {combat.active ? (
             <>
               <span className="muted">Current turn</span>
-              <strong>{current?.name ?? '—'}</strong>
+              <strong>{currentC?.name ?? '—'}</strong>
             </>
           ) : (
             <span className="muted">
@@ -47,7 +72,7 @@ export function CombatTab() {
               <button className="btn primary big" onClick={act.nextTurn} title="Shortcut: N">
                 Next turn
               </button>
-              <button className="btn" onClick={act.endCombat}>
+              <button className="btn" onClick={endCombat}>
                 End combat
               </button>
             </>
@@ -89,6 +114,12 @@ export function CombatTab() {
         >
           Roll monster initiative
         </button>
+        <button className="btn" disabled={partySize === 0 || combat.active} title="Spend hit dice between fights" onClick={() => setResting(!resting)}>
+          Short rest
+        </button>
+        <button className="btn" onClick={openPlayerScreen} title="Opens a window for the players: the grid and turn order, without monster numbers">
+          Player screen
+        </button>
         <span className="spacer" />
         <button
           className="btn danger"
@@ -99,34 +130,75 @@ export function CombatTab() {
         </button>
       </div>
 
+      {resting && <ShortRest onDone={() => setResting(false)} />}
+
       <AddForm />
 
       {order.length === 0 ? (
         <p className="empty">No one is in the fight yet.</p>
       ) : (
-        <div className="groups">
-          {players.length > 0 && (
-            <Group title="Players" tone="pc" list={players} turnId={combat.turnId} />
-          )}
-          {creatures.length > 0 && (
-            <Group title="NPCs & monsters" tone="creature" list={creatures} turnId={combat.turnId} />
-          )}
+        <div className="combat-layout">
+          <div className="groups">
+            {players.length > 0 && (
+              <Group title="Players" tone="pc" list={players} turnId={combat.turnId} selectedId={selected?.id ?? null} onSelect={setSelectedId} />
+            )}
+            {creatures.length > 0 && (
+              <Group title="NPCs & monsters" tone="creature" list={creatures} turnId={combat.turnId} selectedId={selected?.id ?? null} onSelect={setSelectedId} />
+            )}
+          </div>
+          <div className="combat-side">
+            <CombatGrid
+              list={order}
+              selectedId={selected?.id ?? null}
+              turnId={combat.turnId}
+              onSelect={setSelectedId}
+              aim={aim}
+              area={mine.area}
+              onAimed={(squares) => {
+                const caster = aim?.casterId ?? ''
+                setAim(null)
+                if (!squares) return
+                const inside = order.filter((c) => c.pos && squares.some((p) => p.x === c.pos!.x && p.y === c.pos!.y)).map((c) => c.id)
+                setTargets({ owner: caster, ids: inside, area: squares })
+                act.addLog(`${order.find((c) => c.id === caster)?.name ?? 'Area'}: ${inside.length} creature${inside.length === 1 ? '' : 's'} in the area`)
+              }}
+            />
+            {selected && (
+              <CombatActions
+                key={selected.id}
+                c={selected}
+                all={order}
+                picked={mine.ids}
+                setPicked={(ids) => setTargets({ owner: selected.id, ids, area: null })}
+                onAim={(a) => {
+                  setSelectedId(a.casterId)
+                  setAim(a)
+                }}
+              />
+            )}
+          </div>
         </div>
       )}
     </div>
   )
 }
 
+const current = (order: Combatant[], turnId: string | null) => order.find((c) => c.id === turnId) ?? order[0]
+
 function Group({
   title,
   tone,
   list,
   turnId,
+  selectedId,
+  onSelect,
 }: {
   title: string
   tone: 'pc' | 'creature'
   list: Combatant[]
   turnId: string | null
+  selectedId: string | null
+  onSelect: (id: string) => void
 }) {
   return (
     <section className="group" aria-label={title}>
@@ -136,7 +208,7 @@ function Group({
       </div>
       <ol className="rows">
         {list.map((c) => (
-          <Row key={c.id} c={c} current={c.id === turnId} />
+          <Row key={c.id} c={c} current={c.id === turnId} selected={c.id === selectedId} onSelect={() => onSelect(c.id)} />
         ))}
       </ol>
     </section>
@@ -210,7 +282,7 @@ function AddForm() {
   )
 }
 
-function Row({ c, current }: { c: Combatant; current: boolean }) {
+function Row({ c, current, selected, onSelect }: { c: Combatant; current: boolean; selected: boolean; onSelect: () => void }) {
   const act = useStore.getState()
   const ref = useRef<HTMLLIElement>(null)
   const [amt, setAmt] = useState('')
@@ -240,7 +312,7 @@ function Row({ c, current }: { c: Combatant; current: boolean }) {
   const downed = c.kind === 'pc' && c.hp <= 0
 
   return (
-    <li ref={ref} className={`row ${c.kind} ${current ? 'current' : ''} ${isDefeated(c) ? 'defeated' : ''}`}>
+    <li ref={ref} className={`row ${c.kind} ${current ? 'current' : ''} ${selected ? 'selected' : ''} ${isDefeated(c) ? 'defeated' : ''}`} onClick={onSelect}>
       <div className="row-main">
         <NumField className="init" label="Initiative" value={c.initiative} onCommit={(v) => act.updateCombatant(c.id, { initiative: v })} />
         <div className="who">
@@ -345,12 +417,6 @@ function Row({ c, current }: { c: Combatant; current: boolean }) {
         )}
         <TextField className="note grow" label="Notes" placeholder="Notes…" value={c.notes} onCommit={(v) => act.updateCombatant(c.id, { notes: v })} />
       </div>
-      {c.stats && (
-        <details className="stat-block">
-          <summary>Stats</summary>
-          <p>{c.stats}</p>
-        </details>
-      )}
     </li>
   )
 }

@@ -22,7 +22,9 @@ import {
 } from '../domain/characters'
 import { newId } from '../domain/combat'
 import { roll } from '../domain/dice'
+import { availableSpells, canAddSpell, findSpell, maxSpellLevel, shortRestSlots, slotsForLevel, spellAllowance } from '../domain/spells'
 import { useStore } from '../store'
+import { MODE_DICE, MODE_NOTE, type RollMode } from './combatRolls'
 import { NumField, Pips } from './fields'
 
 const ORDINAL = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th']
@@ -30,12 +32,16 @@ const ORDINAL = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th']
 export function PartyTab() {
   const party = useStore((s) => s.party)
   const act = useStore.getState()
+  const [resting, setResting] = useState(false)
 
   return (
     <div className="page">
       <div className="toolbar">
         <h2>Party</h2>
         <span className="spacer" />
+        <button className="btn" disabled={party.length === 0} onClick={() => setResting(true)}>
+          Short rest
+        </button>
         <button
           className="btn"
           disabled={party.length === 0}
@@ -53,6 +59,7 @@ export function PartyTab() {
         </p>
       ) : (
         <>
+          {resting && <ShortRest onDone={() => setResting(false)} />}
           <GroupChecks party={party} />
           <div className="cards">
             {party.map((pc) => (
@@ -87,10 +94,6 @@ function AbilityRow({ pc, set }: { pc: PlayerCharacter; set: Setter }) {
   )
 }
 
-type RollMode = 'normal' | 'adv' | 'dis'
-
-const MODE_DICE: Record<RollMode, string> = { normal: '1d20', adv: '2d20kh1', dis: '2d20kl1' }
-const MODE_NOTE: Record<RollMode, string> = { normal: '', adv: ' with advantage', dis: ' with disadvantage' }
 
 /** Rolls a d20 check through the dice roller, records it in the session log and returns the total. */
 function rollCheck(pc: PlayerCharacter, label: string, bonus: number, mode: RollMode = 'normal', dc: number | null = null) {
@@ -273,6 +276,58 @@ function WeaponsPanel({ pc, set, mode }: { pc: PlayerCharacter; set: Setter; mod
   )
 }
 
+/** Short rest: each character may spend hit dice; finishing restores warlock pact slots. */
+export function ShortRest({ onDone }: { onDone: () => void }) {
+  const party = useStore((s) => s.party)
+  const act = useStore.getState()
+  const finish = () => {
+    for (const pc of party) if (shortRestSlots(pc) !== pc.slots) act.updatePc(pc.id, { slots: shortRestSlots(pc) })
+    act.addLog('The party takes a short rest', 'alert')
+    onDone()
+  }
+  return (
+    <section className="card short-rest" aria-label="Short rest">
+      <div className="check-controls">
+        <h3>Short rest</h3>
+        <span className="muted">1 hour. Spend hit dice to heal; warlocks get their spell slots back.</span>
+      </div>
+      <table className="grid">
+        <tbody>
+          {party.map((pc) => {
+            const die = findClassPreset(pc.className)?.hitDie ?? 8
+            const left = pc.level - pc.hitDiceUsed
+            return (
+              <tr key={pc.id}>
+                <td className="grow">{pc.name || 'Character'}</td>
+                <td className="muted">
+                  HP {pc.hp}/{pc.maxHp}
+                </td>
+                <td className="muted">
+                  {left} of {pc.level} hit dice
+                </td>
+                <td>
+                  <button className="btn" disabled={left <= 0 || pc.hp >= pc.maxHp} onClick={() => spendHitDie(pc, (p) => act.updatePc(pc.id, p))}>
+                    Spend d{die}
+                    {fmtMod(modifier(pc.abilities.con))}
+                  </button>
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+      <div className="check-controls">
+        <button className="btn primary" onClick={finish}>
+          Finish short rest
+        </button>
+        <button className="btn" onClick={onDone}>
+          Cancel
+        </button>
+      </div>
+    </section>
+  )
+}
+
 /** Spends one hit die: rolls it plus CON modifier and heals that much. */
 function spendHitDie(pc: PlayerCharacter, set: Setter) {
   const die = findClassPreset(pc.className)?.hitDie ?? 8
@@ -385,6 +440,95 @@ function ChecksPanel({
   )
 }
 
+/**
+ * Shown after a level-up: the class's spells, newly unlocked levels first, with how many
+ * cantrips and spells the character may now have.
+ */
+function NewSpells({ pc, set, from, onDone }: { pc: PlayerCharacter; set: Setter; from: number; onDone: () => void }) {
+  const options = availableSpells(pc.className, pc.level)
+  const allowance = spellAllowance(pc)
+  const top = maxSpellLevel(pc.className, pc.level)
+  const unlocked = top > maxSpellLevel(pc.className, from - 1) ? top : null
+  const levels = [...new Set(options.map((s) => s.level))].sort((a, b) => (a === unlocked ? -1 : b === unlocked ? 1 : b - a))
+  return (
+    <div className="new-spells" role="region" aria-label="New spells">
+      <div className="check-controls">
+        <h3>
+          Level {pc.level} {pc.className}: spells
+        </h3>
+        {allowance && (
+          <span className="muted">
+            {limitsText(pc)}
+            {unlocked && ` · ${ORDINAL[unlocked - 1]}-level spells are new`}
+          </span>
+        )}
+        <span className="spacer" />
+        <button className="btn" onClick={onDone}>
+          Done
+        </button>
+      </div>
+      <SpellPicker pc={pc} set={set} levels={levels} unlocked={unlocked} />
+    </div>
+  )
+}
+
+/** "Cantrips 1/3 · spellbook 4/6 · prepares 3": the character's spell limits and what they have. */
+function limitsText(pc: PlayerCharacter) {
+  const a = spellAllowance(pc)
+  if (!a) return ''
+  const cantrips = pc.spells.filter((s) => s.level === 0).length
+  const levelled = pc.spells.length - cantrips
+  const parts = [a.cantrips > 0 && `cantrips ${cantrips}/${a.cantrips}`, `${a.label} ${levelled}/${a.limit}`, a.label === 'spellbook' && `prepares ${a.spells}`]
+  const text = parts.filter(Boolean).join(' · ')
+  return text[0].toUpperCase() + text.slice(1)
+}
+
+const sortSpells = (list: Spell[]) => [...list].sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
+
+/**
+ * The class's spells as chips: click to add, click again to remove. Adding stops at the
+ * class's limit for cantrips and for levelled spells.
+ */
+function SpellPicker({ pc, set, levels, unlocked = null }: { pc: PlayerCharacter; set: Setter; levels?: number[]; unlocked?: number | null }) {
+  const options = availableSpells(pc.className, pc.level)
+  const shown = levels ?? [...new Set(options.map((s) => s.level))]
+  const toggle = (name: string, level: number) => {
+    const has = pc.spells.find((s) => s.name === name)
+    if (has) return set({ spells: pc.spells.filter((s) => s.id !== has.id) })
+    if (canAddSpell(pc, level)) set({ spells: sortSpells([...pc.spells, { id: newId(), name, level, prepared: false }]) })
+  }
+  return shown.map((lvl) => {
+    const full = !canAddSpell(pc, lvl)
+    return (
+      <div key={lvl} className={`spell-browse-level ${lvl === unlocked ? 'fresh' : ''}`}>
+        <span className="muted">
+          {lvl === 0 ? 'Cantrips' : `${ORDINAL[lvl - 1]} level`}
+          {lvl === unlocked && ' (new)'}
+          {full && ` · limit reached: remove one to pick another`}
+        </span>
+        {options
+          .filter((s) => s.level === lvl)
+          .map((s) => {
+            const has = pc.spells.some((x) => x.name === s.name)
+            return (
+              <button
+                key={s.name}
+                className={`chip pick ${has ? 'on' : ''}`}
+                aria-pressed={has}
+                disabled={!has && full}
+                title={`${has ? 'Click to remove. ' : ''}${s.summary} (${s.school}, ${s.range})`}
+                onClick={() => toggle(s.name, s.level)}
+              >
+                {has ? '✓ ' : '+ '}
+                {s.name}
+              </button>
+            )
+          })}
+      </div>
+    )
+  })
+}
+
 function SpellSection({ pc, set }: { pc: PlayerCharacter; set: Setter }) {
   const act = useStore.getState()
   const [name, setName] = useState('')
@@ -403,13 +547,20 @@ function SpellSection({ pc, set }: { pc: PlayerCharacter; set: Setter }) {
   const castMod = castAbility ? modifier(pc.abilities[castAbility]) : 0
   const prof = profBonus(pc.level)
 
+  const addSpell = (n: string, lvl: number) => {
+    if (pc.spells.some((s) => s.name.toLowerCase() === n.toLowerCase())) return
+    if (!canAddSpell(pc, lvl)) return act.addLog(`${pc.name || 'Character'} is at the ${lvl === 0 ? 'cantrip' : 'spell'} limit: remove one first`, 'alert')
+    set({ spells: sortSpells([...pc.spells, { id: newId(), name: n, level: lvl, prepared: false }]) })
+  }
   const add = () => {
     const n = name.trim()
     if (!n) return
-    const spells = [...pc.spells, { id: newId(), name: n, level, prepared: false }]
-    set({ spells: spells.sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)) })
+    const srd = findSpell(n)
+    addSpell(srd?.name ?? n, srd?.level ?? level)
     setName('')
   }
+  const options = availableSpells(pc.className, pc.level)
+  const allowance = spellAllowance(pc)
 
   return (
     <div className="spells">
@@ -423,12 +574,22 @@ function SpellSection({ pc, set }: { pc: PlayerCharacter; set: Setter }) {
       </div>
       <div className="spell-add">
         <input
-          placeholder="Spell name"
+          placeholder="Spell name or search"
           aria-label="Spell name"
+          list={`spells-${pc.id}`}
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={(e) => {
+            setName(e.target.value)
+            const srd = findSpell(e.target.value)
+            if (srd) setLevel(srd.level)
+          }}
           onKeyDown={(e) => e.key === 'Enter' && add()}
         />
+        <datalist id={`spells-${pc.id}`}>
+          {options.map((s) => (
+            <option key={s.name} value={s.name} label={s.level === 0 ? 'Cantrip' : `${ORDINAL[s.level - 1]} level`} />
+          ))}
+        </datalist>
         <select aria-label="Spell level" value={level} onChange={(e) => setLevel(Number(e.target.value))}>
           {Array.from({ length: 10 }, (_, i) => (
             <option key={i} value={i}>
@@ -440,6 +601,15 @@ function SpellSection({ pc, set }: { pc: PlayerCharacter; set: Setter }) {
           Add spell
         </button>
       </div>
+      {options.length > 0 && (
+        <details className="spell-browser" open={allowance ? pc.spells.length === 0 : false}>
+          <summary className="muted">
+            {pc.className} spells up to {maxSpellLevel(pc.className, pc.level) ? `${ORDINAL[maxSpellLevel(pc.className, pc.level) - 1]} level` : 'cantrips'}
+            {allowance && ` · ${limitsText(pc)}`}
+          </summary>
+          <SpellPicker pc={pc} set={set} />
+        </details>
+      )}
       {pc.spells.length > 0 && (
         <ul className="spell-list">
           {pc.spells.map((s) => (
@@ -478,10 +648,20 @@ function PcCard({ pc }: { pc: PlayerCharacter }) {
   const [editSlots, setEditSlots] = useState(false)
   const [mode, setMode] = useState<RollMode>('normal')
   const set = (patch: Partial<PlayerCharacter>) => act.updatePc(pc.id, patch)
+  // Level the "new spells" panel was opened for; null when closed.
+  const [newSpellsAt, setNewSpellsAt] = useState<number | null>(null)
+  /** A level change sets the class's spell slots and opens that class's new spells. */
+  const changeLevel = (level: number, patch: Partial<PlayerCharacter> = {}) => {
+    set({ level, slots: slotsForLevel(pc.className, level, pc.slots), ...patch })
+    if (level > pc.level && availableSpells(pc.className, level).length > 0) setNewSpellsAt(level)
+  }
   const levelUp = () => {
     const gain = levelUpHp(pc)
-    set({ level: pc.level + 1, maxHp: pc.maxHp + gain, hp: pc.hp + gain })
-    act.addLog(`${pc.name || 'Character'} reaches level ${pc.level + 1} (+${gain} HP). Update spell slots and class features by hand.`, 'alert')
+    const level = pc.level + 1
+    changeLevel(level, { maxHp: pc.maxHp + gain, hp: pc.hp + gain })
+    const top = maxSpellLevel(pc.className, level)
+    const newSpells = top > maxSpellLevel(pc.className, pc.level) ? ` ${ORDINAL[top - 1]}-level spells unlocked.` : ''
+    act.addLog(`${pc.name || 'Character'} reaches level ${level} (+${gain} HP).${newSpells} Check class features by hand.`, 'alert')
   }
   const setSlot = (i: number, patch: Partial<PlayerCharacter['slots'][number]>) =>
     set({ slots: pc.slots.map((s, j) => (j === i ? { ...s, ...patch } : s)) })
@@ -511,12 +691,8 @@ function PcCard({ pc }: { pc: PlayerCharacter }) {
           onChange={(e) => {
             const preset = findClassPreset(e.target.value)
             if (!preset) return set({ className: e.target.value })
-            // Picking a preset sets its 1st-level spell slots; higher levels are left as they are.
-            set({
-              className: preset.name,
-              saveProfs: classSaveProfs(preset.name),
-              slots: pc.slots.map((s, i) => (i === 0 ? { max: preset.slots1, used: Math.min(s.used, preset.slots1) } : s)),
-            })
+            // Picking a preset sets the class's spell slots for the character's level.
+            set({ className: preset.name, saveProfs: classSaveProfs(preset.name), slots: slotsForLevel(preset.name, pc.level, pc.slots) })
           }}
         />
         <datalist id="class-presets">
@@ -526,7 +702,7 @@ function PcCard({ pc }: { pc: PlayerCharacter }) {
         </datalist>
         <label className="stat">
           <span>Lvl</span>
-          <NumField label="Level" min={1} max={20} value={pc.level} onCommit={(v) => set({ level: v })} />
+          <NumField label="Level" min={1} max={20} value={pc.level} onCommit={(v) => changeLevel(v)} />
         </label>
       </div>
       {preset && (
@@ -610,6 +786,7 @@ function PcCard({ pc }: { pc: PlayerCharacter }) {
 
       <WeaponsPanel pc={pc} set={set} mode={mode} />
 
+      {newSpellsAt !== null && <NewSpells pc={pc} set={set} from={newSpellsAt} onDone={() => setNewSpellsAt(null)} />}
       <SpellSection pc={pc} set={set} />
 
       <textarea className="auto-notes" placeholder="Notes: resistances, languages, hooks…" aria-label="Notes" value={pc.notes} onChange={(e) => set({ notes: e.target.value })} />
