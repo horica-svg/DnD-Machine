@@ -1633,3 +1633,26 @@ table.grid .stats-row textarea {
 .map-notice:not(.show) {
   visibility: hidden;
 }
+
+.group-checks {
+  margin-bottom: 0.86rem;
+}
+.check-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.57rem;
+  margin-bottom: 0.43rem;
+}
+.check-controls h3 {
+  margin: 0 0.43rem 0 0;
+}
+.check-result {
+  min-width: 7rem;
+}
+.group-checks .pass {
+  color: var(--good);
+}
+.group-checks .fail {
+  color: var(--bad);
+}

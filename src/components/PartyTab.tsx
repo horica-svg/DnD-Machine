@@ -1,14 +1,18 @@
 import { useState } from 'react'
 import type { Id, PlayerCharacter, Spell, Weapon } from '../domain/types'
 import { CLASS_PRESETS, findClassPreset } from '../domain/classes'
+import type { Check } from '../domain/characters'
 import {
   ABILITIES,
+  CHECKS,
   LEVEL_XP,
   SKILLS,
   attackBonus,
   canLevelUp,
+  checkBonus,
   classSaveProfs,
   fmtMod,
+  groupSucceeds,
   levelUpHp,
   modifier,
   passivePerception,
@@ -48,11 +52,14 @@ export function PartyTab() {
           No characters yet. Add your players' characters here once and reuse them every session.
         </p>
       ) : (
-        <div className="cards">
-          {party.map((pc) => (
-            <PcCard key={pc.id} pc={pc} />
-          ))}
-        </div>
+        <>
+          <GroupChecks party={party} />
+          <div className="cards">
+            {party.map((pc) => (
+              <PcCard key={pc.id} pc={pc} />
+            ))}
+          </div>
+        </>
       )}
     </div>
   )
@@ -85,12 +92,97 @@ type RollMode = 'normal' | 'adv' | 'dis'
 const MODE_DICE: Record<RollMode, string> = { normal: '1d20', adv: '2d20kh1', dis: '2d20kl1' }
 const MODE_NOTE: Record<RollMode, string> = { normal: '', adv: ' with advantage', dis: ' with disadvantage' }
 
-/** Rolls a d20 check through the dice roller and records it in the session log. */
-function rollCheck(pc: PlayerCharacter, label: string, bonus: number, mode: RollMode = 'normal') {
+/** Rolls a d20 check through the dice roller, records it in the session log and returns the total. */
+function rollCheck(pc: PlayerCharacter, label: string, bonus: number, mode: RollMode = 'normal', dc: number | null = null) {
   const act = useStore.getState()
   act.rollDice(`${MODE_DICE[mode]}${fmtMod(bonus)}`)
   const r = useStore.getState().rolls[0]
-  act.addLog(`${pc.name || 'Character'}: ${label}${MODE_NOTE[mode]} ${r.total} (${r.detail})`)
+  const outcome = dc === null ? '' : ` vs DC ${dc}: ${r.total >= dc ? 'success' : 'failure'}`
+  act.addLog(`${pc.name || 'Character'}: ${label}${MODE_NOTE[mode]} ${r.total} (${r.detail})${outcome}`)
+  return r.total
+}
+
+/** One check for the whole party: each character adds their own bonus, compared with an optional DC. */
+function GroupChecks({ party }: { party: PlayerCharacter[] }) {
+  const [checkId, setCheckId] = useState('skill:perception')
+  const [mode, setMode] = useState<RollMode>('normal')
+  const [dc, setDc] = useState('')
+  const [results, setResults] = useState<Record<Id, number>>({})
+  const check = CHECKS.find((c) => c.id === checkId)!
+  const target = dc.trim() === '' ? null : Number(dc)
+  const rollFor = (pc: PlayerCharacter) => {
+    const total = rollCheck(pc, check.label, checkBonus(pc, check), mode, target)
+    setResults((r) => ({ ...r, [pc.id]: total }))
+  }
+  const rolled = party.filter((pc) => pc.id in results)
+  const passed = target === null ? 0 : rolled.filter((pc) => results[pc.id] >= target).length
+  const groups: [string, Check['kind']][] = [['Ability checks', 'ability'], ['Skills', 'skill'], ['Saving throws', 'save']]
+
+  return (
+    <section className="card group-checks">
+      <div className="check-controls">
+        <h3>Checks</h3>
+        <select
+          aria-label="Check"
+          value={checkId}
+          onChange={(e) => {
+            setCheckId(e.target.value)
+            setResults({})
+          }}
+        >
+          {groups.map(([label, kind]) => (
+            <optgroup key={kind} label={label}>
+              {CHECKS.filter((c) => c.kind === kind).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+        <select aria-label="Roll mode" value={mode} onChange={(e) => setMode(e.target.value as RollMode)}>
+          <option value="normal">Normal</option>
+          <option value="adv">Advantage</option>
+          <option value="dis">Disadvantage</option>
+        </select>
+        <input className="num" type="number" min={1} placeholder="DC" aria-label="Difficulty class" title="Difficulty class (optional)" value={dc} onChange={(e) => setDc(e.target.value)} />
+        <button className="btn primary" onClick={() => party.forEach(rollFor)}>
+          Roll for everyone
+        </button>
+      </div>
+      <table className="grid">
+        <tbody>
+          {party.map((pc) => {
+            const total = results[pc.id]
+            return (
+              <tr key={pc.id}>
+                <td className="grow">{pc.name || 'Character'}</td>
+                <td className="muted" title="Bonus added to the d20">
+                  {fmtMod(checkBonus(pc, check))}
+                </td>
+                <td>
+                  <button className="btn" onClick={() => rollFor(pc)}>
+                    Roll
+                  </button>
+                </td>
+                <td className="check-result">
+                  {total !== undefined && <strong>{total}</strong>}
+                  {total !== undefined && target !== null && (
+                    <span className={total >= target ? 'pass' : 'fail'}>{total >= target ? ' Success' : ' Failure'}</span>
+                  )}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+      {target !== null && party.length > 1 && rolled.length === party.length && (
+        <p className={groupSucceeds(passed, party.length) ? 'pass' : 'fail'}>
+          Group check: {passed} of {party.length} succeed, so the group {groupSucceeds(passed, party.length) ? 'succeeds' : 'fails'}.
+        </p>
+      )}
+    </section>
+  )
 }
 
 /** Rolls weapon damage: the weapon's dice plus the ability modifier. */

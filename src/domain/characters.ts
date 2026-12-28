@@ -60,6 +60,34 @@ const skillBase = (pc: PlayerCharacter, skill: SkillKey) => {
 /** Skill bonus: ability modifier, plus proficiency (doubled with expertise), minus exhaustion. */
 export const skillBonus = (pc: PlayerCharacter, skill: SkillKey) => skillBase(pc, skill) - exhaustionPenalty(pc)
 
+/** Every check a DM can call for: plain ability checks, skills and saving throws. */
+export type Check = { id: string; label: string } & (
+  | { kind: 'ability'; key: AbilityKey }
+  | { kind: 'skill'; key: SkillKey }
+  | { kind: 'save'; key: AbilityKey }
+)
+
+export const CHECKS: Check[] = [
+  ...ABILITIES.map((a): Check => ({ id: `ability:${a.key}`, label: `${a.name} check`, kind: 'ability', key: a.key })),
+  ...SKILLS.map((s): Check => ({
+    id: `skill:${s.key}`,
+    label: `${s.name} (${ABILITIES.find((a) => a.key === s.ability)!.label})`,
+    kind: 'skill',
+    key: s.key,
+  })),
+  ...ABILITIES.map((a): Check => ({ id: `save:${a.key}`, label: `${a.name} save`, kind: 'save', key: a.key })),
+]
+
+/** The bonus a character adds to the d20 for a check, including exhaustion. */
+export function checkBonus(pc: PlayerCharacter, check: Check): number {
+  if (check.kind === 'skill') return skillBonus(pc, check.key)
+  if (check.kind === 'save') return saveBonus(pc, check.key)
+  return modifier(pc.abilities[check.key]) - exhaustionPenalty(pc)
+}
+
+/** Group check: the group succeeds if at least half of its members succeed. */
+export const groupSucceeds = (passed: number, total: number) => total > 0 && passed * 2 >= total
+
 /** Passive Perception: 10 + the Perception bonus. */
 export const passivePerception = (pc: PlayerCharacter) => 10 + skillBase(pc, 'perception')
 

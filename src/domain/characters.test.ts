@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  CHECKS,
   DEFAULT_ABILITIES,
+  checkBonus,
+  groupSucceeds,
   LEVEL_XP,
   attackBonus,
   canLevelUp,
@@ -120,5 +123,23 @@ describe('normalizePc', () => {
   it('keeps existing values', () => {
     const n = normalizePc(pc({ xp: 450, exhaustion: 1, inspiration: true, skillProfs: ['stealth'] }))
     expect(n).toMatchObject({ xp: 450, exhaustion: 1, inspiration: true, skillProfs: ['stealth'] })
+  })
+})
+
+describe('checks', () => {
+  const find = (id: string) => CHECKS.find((c) => c.id === id)!
+
+  it('uses the plain modifier for ability checks and the skill or save bonus otherwise', () => {
+    expect(checkBonus(pc(), find('ability:int'))).toBe(3)
+    expect(checkBonus(pc({ exhaustion: 1 }), find('ability:int'))).toBe(1)
+    expect(checkBonus(pc({ skillProfs: ['arcana'] }), find('skill:arcana'))).toBe(5)
+    expect(checkBonus(pc(), find('save:int'))).toBe(5)
+    expect(CHECKS).toHaveLength(6 + 18 + 6)
+  })
+
+  it('passes a group check when at least half succeed', () => {
+    expect(groupSucceeds(2, 4)).toBe(true)
+    expect(groupSucceeds(1, 3)).toBe(false)
+    expect(groupSucceeds(0, 0)).toBe(false)
   })
 })
